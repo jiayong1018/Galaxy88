@@ -459,10 +459,10 @@ span.flatpickr-weekday{background:transparent!important;color:#8ba1b8!important;
 #gameHost{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;background:var(--bg);-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #gameHost::-webkit-scrollbar{display:none;width:0;height:0}
 #rouletteFrame{position:fixed;top:0;left:0;width:100vw;height:100vh;border:none;background:#0a0a12;display:none;z-index:9999}
-#rouletteFrame.on{display:block}
+#rouletteFrame.on{display:block;visibility:visible;opacity:1}
 #rouletteBack{position:fixed;top:calc(8px + env(safe-area-inset-top));left:10px;z-index:10000;display:none}
 #rouletteBack.on{display:flex}
-.roulette-open #gameLayer{visibility:hidden}
+.roulette-open #gameLayer{display:none}
 </style>
 </head>
 <body>
@@ -896,8 +896,8 @@ span.flatpickr-weekday{background:transparent!important;color:#8ba1b8!important;
 <div id="gameLayer">
 <div class="gtop"><button class="back" type="button" onclick="closeGame()"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>返回大厅</button><span class="gtitle" id="gameTitle">闪花 · 秒开</span></div>
 <div id="gameHost"></div>
-<iframe id="rouletteFrame" title="绝命弹巢" src="" allow="autoplay"></iframe>
 </div>
+<iframe id="rouletteFrame" title="绝命弹巢" allow="autoplay"></iframe>
 <button id="rouletteBack" class="back" type="button" onclick="closeGame()"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>返回大厅</button>
 <div id="loginLayer">
 <div class="ltop"><span class="gtitle" style="letter-spacing:1.2px">SECURE LOGIN</span></div>
@@ -1148,12 +1148,12 @@ syncVip();
 function rouletteTarget(){return location.origin&&location.origin!=='null'?location.origin:'*';}
 function sendRouletteAccount(){var f=document.getElementById('rouletteFrame');if(!f||!f.contentWindow){return;}try{f.contentWindow.postMessage({type:'roulette:account',account:curUser(),points:getPts()},rouletteTarget());}catch(e){}}
 function openGame(){var f=document.getElementById('rouletteFrame'),b=document.getElementById('rouletteBack');if(f){f.classList.remove('on');}if(b){b.classList.remove('on');}document.body.classList.remove('roulette-open');var t=document.getElementById('gameTitle');if(t){t.textContent='闪花 · 秒开';}document.getElementById('gameLayer').classList.add('on');document.body.style.overflow='hidden';try{if(window.__sfGame){window.__sfGame.boot();window.__sfGame.sync();}}catch(e){}if(history.state&&history.state.game){return;}history.pushState({game:1},'');}
-function openRoulette(){var f=document.getElementById('rouletteFrame'),b=document.getElementById('rouletteBack');var t=document.getElementById('gameTitle');if(t){t.textContent='绝命弹巢 · DEAD CHAMBER';}document.body.classList.add('roulette-open');if(b){b.classList.add('on');}if(f){f.classList.add('on');if(!f.dataset.loaded){f.src='roulette.html';f.dataset.loaded='1';}}document.getElementById('gameLayer').classList.add('on');document.body.style.overflow='hidden';sendRouletteAccount();if(history.state&&history.state.game){return;}history.pushState({game:1},'');}
+function openRoulette(){var f=document.getElementById('rouletteFrame'),b=document.getElementById('rouletteBack');if(!f||!b){return;}if(f.classList.contains('on')){return;}document.getElementById('gameLayer').classList.remove('on');document.body.classList.add('roulette-open');document.body.style.overflow='hidden';f.classList.add('on');b.classList.add('on');if(!f.hasAttribute('src')){f.src='roulette.html';}else{sendRouletteAccount();}if(history.state&&history.state.game){return;}history.pushState({game:1},'');}
 function closeGame(){var f=document.getElementById('rouletteFrame'),b=document.getElementById('rouletteBack');if(f&&f.classList.contains('on')){try{f.contentWindow.postMessage({type:'roulette:pause'},rouletteTarget());}catch(e){}f.classList.remove('on');if(b){b.classList.remove('on');}document.body.classList.remove('roulette-open');}document.getElementById('gameLayer').classList.remove('on');document.body.style.overflow='';syncPts();syncVip();}
 window.addEventListener('message',function(e){if(!e||!e.data||e.data.type!=='roulette:balance'){return;}var v=Number(e.data.balance);if(!isFinite(v)||v<0){return;}setPtsFromRoulette(v);});
 var rouletteEl=document.getElementById('rouletteFrame');if(rouletteEl){rouletteEl.addEventListener('load',sendRouletteAccount);}
 var rouletteCard=document.getElementById('gameCardRoulette');if(rouletteCard){rouletteCard.onclick=function(e){e.stopPropagation();openRoulette();};}
-window.addEventListener('popstate',function(){if(document.getElementById('gameLayer').classList.contains('on')){closeGame();}});
+window.addEventListener('popstate',function(){if(document.body.classList.contains('roulette-open')||document.getElementById('gameLayer').classList.contains('on')){closeGame();}});
 </script>
 <template id="gameCss"><style>
 /* ============================================================
