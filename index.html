@@ -458,7 +458,7 @@ span.flatpickr-weekday{background:transparent!important;color:#8ba1b8!important;
 .gtitle{font-size:11px;letter-spacing:1.6px;color:#5f7288}
 #gameHost{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;background:var(--bg);-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #gameHost::-webkit-scrollbar{display:none;width:0;height:0}
-#rouletteFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0a0a12;display:none}
+#rouletteFrame{position:absolute;left:0;right:0;bottom:0;top:calc(34px + env(safe-area-inset-top));width:auto;height:auto;border:0;background:#0a0a12;display:none;z-index:2}
 #rouletteFrame.on{display:block}
 </style>
 </head>
@@ -892,7 +892,8 @@ span.flatpickr-weekday{background:transparent!important;color:#8ba1b8!important;
 </div>
 <div id="gameLayer">
 <div class="gtop"><button class="back" type="button" onclick="closeGame()"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>返回大厅</button><span class="gtitle" id="gameTitle">闪花 · 秒开</span></div>
-<div id="gameHost"><iframe id="rouletteFrame" title="绝命弹巢" src="" allow="autoplay"></iframe></div>
+<div id="gameHost"></div>
+<iframe id="rouletteFrame" title="绝命弹巢" src="" allow="autoplay"></iframe>
 </div>
 <div id="loginLayer">
 <div class="ltop"><span class="gtitle" style="letter-spacing:1.2px">SECURE LOGIN</span></div>
