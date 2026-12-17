@@ -1,0 +1,2806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a12">
+<title>绝命弹巢 · DEAD CHAMBER</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230a0a12' stroke='%2300ffff' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%2300ffff'/%3E%3Ccircle cx='32' cy='15' r='6' fill='%23ff2b4a'/%3E%3Ccircle cx='46' cy='40' r='6' fill='%231a1e33'/%3E%3Ccircle cx='18' cy='40' r='6' fill='%231a1e33'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#0a0a12;--panel:#111324;--line:rgba(0,255,255,.16);
+    --cyan:#00ffff;--cyan-dim:#00b8c4;--red:#ff2b4a;--red-deep:#b3001b;
+    --gold:#ffd700;--green:#39ff88;--text:#eaf6ff;--muted:#7f8aa8;
+    --font-num:"Bahnschrift","DIN Alternate","Segoe UI","Microsoft YaHei",sans-serif;
+    --font-ui:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);}
+  html{color-scheme:dark;}
+  body{
+    position:fixed;inset:0;color:var(--text);font-family:var(--font-ui);
+    -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+    overscroll-behavior:none;touch-action:manipulation;
+  }
+  button,input{font-family:inherit;}
+  button{-webkit-tap-highlight-color:transparent;}
+  .hidden{display:none !important;}
+  .cyan{color:var(--cyan) !important;text-shadow:0 0 14px rgba(0,255,255,.35);}
+  .gold{color:var(--gold) !important;text-shadow:0 0 14px rgba(255,215,0,.3);}
+  .red{color:var(--red) !important;text-shadow:0 0 14px rgba(255,43,74,.4);}
+
+  /* ===== background ===== */
+  .bg-grid{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:linear-gradient(rgba(0,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,255,.045) 1px,transparent 1px);
+    background-size:44px 44px;
+    -webkit-mask-image:radial-gradient(ellipse 92% 72% at 50% 34%,#000 18%,transparent 78%);
+    mask-image:radial-gradient(ellipse 92% 72% at 50% 34%,#000 18%,transparent 78%);
+  }
+  .bg-glow{
+    position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(60% 45% at 10% 6%,rgba(0,255,255,.11),transparent 65%),
+      radial-gradient(52% 46% at 94% 88%,rgba(255,43,74,.11),transparent 65%),
+      radial-gradient(42% 36% at 72% 8%,rgba(255,215,0,.05),transparent 70%);
+  }
+  .bg-glow::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 4px);opacity:.55;}
+
+  /* ===== app shell ===== */
+  .app{position:relative;z-index:1;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;}
+
+  /* ===== top bar ===== */
+  .topbar{
+    flex:0 0 auto;position:relative;z-index:60;display:flex;align-items:center;gap:18px;
+    padding:8px 18px;background:rgba(10,10,18,.72);
+  }
+  .brand{display:flex;align-items:center;gap:9px;flex-shrink:0;}
+  .brand-mark{
+    position:relative;width:38px;height:38px;border-radius:50%;flex-shrink:0;
+    background:radial-gradient(circle at 50% 50%,#0a0a12 0 18%,#1a1e33 19% 38%,#07080f 39% 62%,#222842 63% 70%,#0b0c16 71% 100%);
+    border:1px solid rgba(0,255,255,.55);box-shadow:0 0 16px rgba(0,255,255,.32),inset 0 0 10px rgba(0,0,0,.8);
+  }
+  .brand-mark::before{
+    content:"";position:absolute;inset:6px;border-radius:50%;
+    background:repeating-conic-gradient(from 0deg,#ff2b4a 0 10deg,transparent 10deg 60deg);
+    -webkit-mask:radial-gradient(circle,transparent 0 43%,#000 45% 72%,transparent 74%);
+    mask:radial-gradient(circle,transparent 0 43%,#000 45% 72%,transparent 74%);
+    filter:drop-shadow(0 0 4px rgba(255,43,74,.85));
+  }
+  .brand-mark::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 9px var(--cyan);}
+  .brand-text h1{font-size:21px;line-height:1;font-weight:900;letter-spacing:3px;color:#fff;text-shadow:0 0 16px rgba(0,255,255,.32);white-space:nowrap;}
+  .brand-text h1 em{font-style:normal;color:var(--red);text-shadow:0 0 14px rgba(255,43,74,.75);}
+  .brand-text p{margin-top:3px;font-family:var(--font-num);font-size:8px;letter-spacing:1.8px;color:var(--cyan-dim);white-space:nowrap;}
+
+  .top-stats{display:grid;grid-template-columns:auto auto auto;justify-content:start;align-items:center;gap:0 28px;flex:1 1 auto;min-width:0;margin-left:6px;}
+  .stat{display:flex;flex-direction:column;gap:1px;min-width:0;}
+  .stat span{font-size:9.5px;letter-spacing:1.1px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .stat strong{
+    display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+    font-family:var(--font-num);font-size:clamp(16px,1.7vw,23px);font-weight:900;line-height:1.14;
+    color:#f2f8ff;font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .stat strong span{font-family:var(--font-num);font-size:.62em;letter-spacing:0;color:var(--muted);margin-left:1px;}
+  .stat strong#balanceText{color:var(--gold);text-shadow:0 0 16px rgba(255,215,0,.32);font-size:clamp(17px,1.8vw,25px);transform-origin:left center;}
+  #balanceText.sz-sm{font-size:clamp(13px,1.4vw,19px);}
+  #balanceText.sz-xs{font-size:clamp(11px,1.2vw,15px);letter-spacing:-.4px;}
+  #balanceText.bump{animation:bump .36s ease-out;}
+  @keyframes bump{0%{transform:scale(1);}35%{transform:scale(1.12);color:#fff6b0;}100%{transform:scale(1);}}
+  .stat strong.danger-text{color:var(--red);text-shadow:0 0 12px rgba(255,43,74,.45);}
+  .stat strong#topMult{color:#ffe27a;text-shadow:0 0 14px rgba(255,215,0,.3);transform-origin:left center;}
+  #topMult.sz-sm{font-size:clamp(12px,1.3vw,17px);}
+  #topMult.sz-xs{font-size:clamp(10px,1.1vw,14px);}
+  #topMult.bump{animation:bump .36s ease-out;}
+
+  .top-actions{display:flex;align-items:center;gap:7px;margin-left:auto;flex-shrink:0;}
+  .icon-help{
+    width:34px;height:34px;border-radius:50%;cursor:pointer;line-height:1;flex-shrink:0;
+    border:1px solid rgba(0,255,255,.5);background:rgba(0,255,255,.08);color:var(--cyan);
+    font-family:var(--font-num);font-size:19px;font-weight:900;
+    box-shadow:0 0 14px rgba(0,255,255,.14);transition:.2s;
+  }
+  .icon-help:hover{background:rgba(0,255,255,.2);box-shadow:0 0 20px rgba(0,255,255,.36);transform:translateY(-1px);}
+  .sfx-btn,.admin-btn{
+    position:relative;height:34px;border-radius:10px;cursor:pointer;transition:.2s;
+    background:rgba(0,255,255,.06);border:1px solid rgba(0,255,255,.3);color:var(--cyan);
+    font-family:var(--font-num);font-size:10.5px;font-weight:700;letter-spacing:1px;padding:0 10px;
+  }
+  .sfx-btn{width:40px;padding:0;}
+  .sfx-btn:hover,.admin-btn:hover{background:rgba(0,255,255,.14);box-shadow:0 0 18px rgba(0,255,255,.22);}
+  .sfx-btn.muted{color:var(--muted);border-color:rgba(255,255,255,.14);}
+  .sfx-btn.muted::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:2px;border-radius:2px;background:var(--red);transform:rotate(-42deg);box-shadow:0 0 6px rgba(255,43,74,.8);}
+  .admin-btn.rigging{color:#fff;border-color:var(--red);background:rgba(255,43,74,.18);box-shadow:0 0 18px rgba(255,43,74,.35);animation:rigPulse 1.4s ease-in-out infinite;}
+  .admin-btn.attn{animation:attnPulse .8s ease-out;}
+  @keyframes rigPulse{50%{box-shadow:0 0 26px rgba(255,43,74,.65);}}
+  @keyframes attnPulse{0%{box-shadow:0 0 0 0 rgba(0,255,255,.7);}100%{box-shadow:0 0 0 16px rgba(0,255,255,0);}}
+
+  /* ===== layout ===== */
+  .layout{
+    position:relative;z-index:1;flex:1 1 auto;min-height:0;width:100%;max-width:1440px;margin:0 auto;
+    padding:10px 16px 12px;display:flex;flex-direction:column;gap:10px;
+  }
+  .core-row{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);}
+  .card{
+    position:relative;overflow:hidden;border-radius:17px;
+    background:linear-gradient(180deg,rgba(18,21,40,.92),rgba(10,11,23,.94));
+    border:1px solid rgba(0,255,255,.15);
+    box-shadow:0 18px 50px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.045);
+  }
+  .card::before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(0,255,255,.55),transparent);}
+  .eyebrow{font-family:var(--font-num);font-size:9.5px;font-weight:700;letter-spacing:1.8px;color:var(--cyan-dim);text-transform:uppercase;white-space:nowrap;}
+
+  /* ===== stage / cylinder ===== */
+  .stage-card{padding:8px 12px;display:flex;flex-direction:column;min-height:0;}
+  .core-top{position:absolute;left:14px;top:10px;z-index:8;display:flex;align-items:center;gap:8px;}
+  .rig-badge{
+    padding:3px 8px;border-radius:999px;white-space:nowrap;flex-shrink:0;
+    font-size:10px;font-weight:800;letter-spacing:.6px;color:#ffdbe0;
+    background:rgba(255,43,74,.16);border:1px solid rgba(255,43,74,.6);box-shadow:0 0 14px rgba(255,43,74,.25);
+  }
+
+  .stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;}
+
+  .pop-gold{animation:popGold .58s cubic-bezier(.2,.9,.3,1.25);}
+  @keyframes popGold{
+    0%{transform:scale(1);}
+    28%{transform:scale(1.22);color:#fff6b0;text-shadow:0 0 26px rgba(255,215,0,.95),0 0 54px rgba(255,215,0,.55);}
+    58%{transform:scale(.97);}
+    100%{transform:scale(1);}
+  }
+  .cash-amt.payout{animation:cashPayout .62s ease-out;}
+  @keyframes cashPayout{0%{transform:scale(1);}28%{transform:scale(1.09);filter:brightness(1.5);}100%{transform:scale(1);filter:brightness(1);}}
+  .pop-crit{animation:popCrit .82s cubic-bezier(.2,.9,.3,1.3);}
+  @keyframes popCrit{
+    0%{transform:scale(1);}
+    18%{transform:scale(1.42);color:#fff;text-shadow:0 0 34px rgba(255,215,0,1),0 0 80px rgba(255,170,0,.9),0 0 140px rgba(255,120,0,.6);}
+    44%{transform:scale(.94);}
+    68%{transform:scale(1.12);color:#fff6b0;}
+    100%{transform:scale(1);}
+  }
+
+  /* cylinder */
+  .cylinder-wrap{
+    --size:clamp(250px,52vh,460px);--cyl:calc(var(--size) * .84);
+    --gap:calc((var(--size) - var(--cyl)) / 2);--chamber:calc(var(--size) * .15);
+    --radius:calc(var(--size) * .285);--hub:calc(var(--size) * .32);
+    position:relative;flex-shrink:0;width:var(--size);height:var(--size);margin:0 auto;
+  }
+  .cylinder{
+    position:absolute;left:50%;top:50%;width:var(--cyl);height:var(--cyl);
+    margin-left:calc(var(--cyl) / -2);margin-top:calc(var(--cyl) / -2);border-radius:50%;
+    border:calc(var(--size) * .014) solid #232840;
+    background:
+      radial-gradient(circle at 50% 50%,transparent 0 38%,rgba(0,0,0,.4) 39% 41%,transparent 43%),
+      repeating-conic-gradient(from 0deg,rgba(255,255,255,.055) 0 6deg,transparent 6deg 12deg),
+      radial-gradient(circle at 35% 28%,#3b4262 0%,#1b1f34 38%,#0c0d18 72%,#05060c 100%);
+    box-shadow:0 0 0 2px rgba(0,255,255,.55),0 0 26px rgba(0,255,255,.28),0 0 64px rgba(0,255,255,.1),inset 0 0 28px rgba(0,0,0,.85),inset 0 4px 8px rgba(255,255,255,.12);
+    will-change:transform;transition:transform 300ms cubic-bezier(.2,.75,.3,1),filter .12s ease;
+  }
+  .cylinder::before{content:"";position:absolute;inset:calc(var(--size) * .022);border-radius:50%;pointer-events:none;border:1px dashed rgba(0,255,255,.13);}
+  .cylinder.spinning{filter:blur(1.4px) brightness(1.18);}
+  .chamber{position:absolute;left:50%;top:50%;width:var(--chamber);height:var(--chamber);margin:calc(var(--chamber) / -2);transform:rotate(var(--a)) translateY(calc(var(--radius) * -1));}
+  .chamber-core{
+    position:absolute;inset:0;border-radius:50%;
+    background:radial-gradient(circle at 36% 30%,#303650 0%,#121420 42%,#04050a 100%);
+    box-shadow:inset 0 5px 9px rgba(0,0,0,.95),inset 0 -2px 3px rgba(255,255,255,.07),0 0 0 2px #262c46,0 0 0 4px rgba(0,0,0,.45);
+    transition:background .18s ease,box-shadow .18s ease;
+  }
+  .chamber.loaded .chamber-core{
+    background:radial-gradient(circle at 50% 50%,#2a0505 0 15%,#ff354d 16% 25%,rgba(255,53,77,0) 26%),radial-gradient(circle at 36% 28%,#fff6c2 0%,#ffd700 20%,#d09014 46%,#7c3b0b 72%,#2a1205 100%);
+    box-shadow:inset 0 2px 4px rgba(255,255,255,.55),inset 0 -4px 6px rgba(0,0,0,.65),0 0 0 2px #6e2a12,0 0 14px rgba(255,45,70,.78),0 0 30px rgba(255,45,70,.32);
+  }
+  .chamber.inserting .chamber-core{animation:bulletIn .5s cubic-bezier(.2,.9,.25,1.15) both;}
+  @keyframes bulletIn{0%{transform:scale(0) rotate(-140deg);opacity:0;filter:brightness(2.6);}55%{transform:scale(1.38) rotate(12deg);opacity:1;filter:brightness(1.45);}78%{transform:scale(.9) rotate(-2deg);}100%{transform:scale(1) rotate(0);filter:brightness(1);}}
+  .cylinder.pickable .chamber{cursor:pointer;}
+  .cylinder.pickable .chamber::after{content:"";position:absolute;inset:-5px;border-radius:50%;}
+  .cylinder.pickable .chamber .chamber-core{transition:box-shadow .16s ease,transform .16s ease;}
+  .cylinder.pickable .chamber:hover .chamber-core{box-shadow:inset 0 5px 9px rgba(0,0,0,.95),inset 0 -2px 3px rgba(255,255,255,.07),0 0 0 2px var(--cyan),0 0 16px rgba(0,255,255,.6);}
+  .cylinder.pickable:not(.in-round) .chamber.loaded:hover .chamber-core{box-shadow:inset 0 2px 4px rgba(255,255,255,.55),inset 0 -4px 6px rgba(0,0,0,.65),0 0 0 2px #ff8a9b,0 0 18px rgba(255,45,70,.9);}
+  .cylinder.pickable.in-round .chamber.loaded{cursor:not-allowed;}
+  .cylinder.pickable.in-round .chamber.loaded:hover .chamber-core{box-shadow:inset 0 2px 4px rgba(255,255,255,.55),inset 0 -4px 6px rgba(0,0,0,.65),0 0 0 2px #6e2a12,0 0 14px rgba(255,45,70,.78),0 0 30px rgba(255,45,70,.32);}
+  .chamber.blank-hit .chamber-core{animation:blankPulse .6s ease-out;}
+  @keyframes blankPulse{0%{box-shadow:0 0 0 0 rgba(255,215,0,.95),inset 0 5px 9px rgba(0,0,0,.95);}100%{box-shadow:0 0 0 22px rgba(255,215,0,0),inset 0 5px 9px rgba(0,0,0,.95);}}
+  .chamber.fired .chamber-core{
+    background:radial-gradient(circle at 40% 35%,#fff 0%,#ffd7db 14%,#ff2b4a 38%,#8f0018 70%,#220007 100%);
+    box-shadow:0 0 0 3px #ff2b4a,0 0 30px #ff2b4a,0 0 70px rgba(255,43,74,.85);animation:firedPulse .28s ease-out;
+  }
+  @keyframes firedPulse{0%{transform:scale(1.35);filter:brightness(2.4);}100%{transform:scale(1);filter:brightness(1);}}
+  .chamber.fired .chamber-core::after{content:"";position:absolute;inset:-30%;border-radius:50%;pointer-events:none;
+    background:repeating-conic-gradient(from 8deg,rgba(255,255,255,.95) 0 2.4deg,transparent 2.4deg 26deg);
+    -webkit-mask:radial-gradient(circle,transparent 0 18%,#000 23% 58%,transparent 62%);
+    mask:radial-gradient(circle,transparent 0 18%,#000 23% 58%,transparent 62%);
+    animation:crackOut .6s ease-out forwards;}
+  @keyframes crackOut{0%{transform:scale(.35) rotate(0deg);opacity:1;}100%{transform:scale(1.6) rotate(16deg);opacity:0;}}
+  .hub{
+    position:absolute;left:50%;top:50%;z-index:3;width:var(--hub);height:var(--hub);margin:calc(var(--hub) / -2) 0 0 calc(var(--hub) / -2);border-radius:50%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;pointer-events:none;
+    background:radial-gradient(circle at 35% 30%,#2a3050,#0b0c17 72%);border:2px solid rgba(0,255,255,.42);
+    box-shadow:0 0 18px rgba(0,255,255,.28),inset 0 0 18px rgba(0,0,0,.9),inset 0 2px 3px rgba(255,255,255,.12);
+    transition:border-color .25s,box-shadow .25s;
+  }
+  .hub.hot{border-color:rgba(255,215,0,.72);box-shadow:0 0 28px rgba(255,215,0,.4),inset 0 0 18px rgba(0,0,0,.9),inset 0 2px 3px rgba(255,255,255,.12);}
+  .hub.reached{border-color:#ffe27a;box-shadow:0 0 36px rgba(255,215,0,.62),0 0 70px rgba(255,215,0,.22),inset 0 0 18px rgba(0,0,0,.9),inset 0 2px 3px rgba(255,255,255,.14);}
+  .hub.bust{border-color:rgba(255,43,74,.82);box-shadow:0 0 28px rgba(255,43,74,.5),inset 0 0 18px rgba(0,0,0,.9);}
+  .hub-cap{font-family:var(--font-ui);font-size:calc(var(--size) * .036);font-weight:800;letter-spacing:.08em;color:var(--cyan-dim);line-height:1;white-space:nowrap;}
+  .hub.hot .hub-cap{color:var(--gold);}
+  .hub.bust .hub-cap{color:#ff9aa9;}
+  .hub-mult{
+    display:block;font-family:var(--font-num);font-weight:900;line-height:1;letter-spacing:-.6px;
+    font-size:calc(var(--size) * var(--fs,.085));font-variant-numeric:tabular-nums;white-space:nowrap;
+    color:var(--gold);text-shadow:0 0 18px rgba(255,215,0,.45),0 0 40px rgba(255,215,0,.18);
+    transform-origin:center center;
+  }
+  .hub.bust .hub-mult{color:var(--red);text-shadow:0 0 22px rgba(255,43,74,.7);}
+
+  /* ===== hidden crit fx (gold bullet x8 / vault x50) ===== */
+  .gold-flash{position:fixed;inset:0;z-index:520;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 44%,rgba(255,236,150,.5),rgba(255,200,40,.26) 34%,rgba(120,80,0,.5) 100%);}
+  .gold-flash.active{animation:goldFlash 1.05s ease-out forwards;}
+  @keyframes goldFlash{0%{opacity:0;}7%{opacity:1;}30%{opacity:.78;}100%{opacity:0;}}
+  .crit-fx{position:fixed;left:50%;top:44%;z-index:540;pointer-events:none;transform:translate(-50%,-50%) scale(.3);opacity:0;white-space:nowrap;text-align:center;}
+  .crit-fx.show{animation:critPop 1.25s cubic-bezier(.16,.9,.3,1.2) forwards;}
+  .crit-fx span{display:block;font-family:var(--font-num);font-weight:900;font-size:clamp(44px,9vw,96px);letter-spacing:1px;line-height:1;color:#fff8c4;
+    text-shadow:0 0 18px rgba(255,215,0,.95),0 0 44px rgba(255,180,0,.8),0 0 92px rgba(255,150,0,.55),0 4px 0 rgba(120,60,0,.65);}
+  .crit-fx em{display:block;margin-top:6px;font-style:normal;font-family:var(--font-num);font-size:clamp(13px,2.2vw,20px);font-weight:900;letter-spacing:3px;color:#ffe27a;text-shadow:0 0 14px rgba(255,215,0,.8);}
+  .crit-fx.vault span{color:#fff;background:linear-gradient(180deg,#fffbe0,#ffd700 48%,#ff9d00);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 22px rgba(255,200,0,.95)) drop-shadow(0 0 54px rgba(255,140,0,.7));}
+  @keyframes critPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.28) rotate(-7deg);}14%{opacity:1;transform:translate(-50%,-50%) scale(1.16) rotate(2deg);}26%{transform:translate(-50%,-50%) scale(1) rotate(0deg);}74%{opacity:1;transform:translate(-50%,-50%) scale(1.03);}100%{opacity:0;transform:translate(-50%,-58%) scale(1.12);}}
+  .layout.shake-gold{animation:shakeGold .62s cubic-bezier(.36,.07,.19,.97) both;}
+  @keyframes shakeGold{15%,85%{transform:translate3d(-3px,1px,0) rotate(-.25deg);}30%,60%{transform:translate3d(6px,-2px,0) rotate(.35deg);}45%{transform:translate3d(-7px,2px,0) rotate(-.45deg);}}
+  .firing-pin{
+    position:absolute;left:50%;z-index:4;top:calc(var(--gap) - var(--size) * .089);width:calc(var(--chamber) * .44);height:calc(var(--size) * .067);transform:translateX(-50%);pointer-events:none;
+    background:linear-gradient(90deg,#1b1f33,#8f9cc0 42%,#e8f6ff 52%,#5b6588 70%,#151827);clip-path:polygon(16% 0,84% 0,100% 100%,0 100%);box-shadow:0 0 12px rgba(0,255,255,.25);
+  }
+  .pointer{
+    position:absolute;left:50%;z-index:5;top:calc(var(--gap) - var(--size) * .025);width:0;height:0;transform:translateX(-50%);pointer-events:none;
+    border-left:calc(var(--size) * .028) solid transparent;border-right:calc(var(--size) * .028) solid transparent;border-top:calc(var(--size) * .042) solid var(--cyan);
+    filter:drop-shadow(0 0 8px rgba(0,255,255,.9));
+  }
+  .sparks{position:absolute;inset:0;z-index:7;pointer-events:none;}
+  .spark{position:absolute;left:50%;top:24%;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c),0 0 18px var(--c);animation:sparkFly .68s cubic-bezier(.12,.7,.28,1) forwards;}
+  @keyframes sparkFly{0%{transform:translate(-50%,-50%) scale(1);opacity:1;}70%{opacity:1;}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.15);opacity:0;}}
+  .shockwave{position:absolute;left:50%;top:24%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:2px solid var(--gold);box-shadow:0 0 20px rgba(255,215,0,.6),inset 0 0 20px rgba(255,215,0,.35);animation:shock .55s ease-out forwards;}
+  @keyframes shock{0%{transform:scale(.2);opacity:1;border-width:3px;}100%{transform:scale(3.2);opacity:0;border-width:1px;}}
+  .float-text{
+    position:absolute;left:50%;top:31%;z-index:9;pointer-events:none;white-space:nowrap;
+    transform:translate(-50%,0);padding:4px 12px;border-radius:999px;line-height:1.2;
+    font-family:var(--font-num);font-weight:900;letter-spacing:.4px;animation:floatUp 1s ease-out forwards;
+  }
+  .float-text.gold{
+    font-size:clamp(16px,calc(var(--size) * .064),23px);color:var(--gold);text-shadow:0 0 16px rgba(255,215,0,.85),0 0 36px rgba(255,215,0,.45);
+    background:rgba(12,10,4,.82);border:1px solid rgba(255,215,0,.42);box-shadow:0 6px 22px rgba(0,0,0,.45),0 0 20px rgba(255,215,0,.18);
+  }
+  .float-text.red{
+    font-size:clamp(13px,calc(var(--size) * .052),18px);color:#ff9aa9;text-shadow:0 0 14px rgba(255,43,74,.8);
+    background:rgba(20,6,10,.86);border:1px solid rgba(255,43,74,.45);box-shadow:0 6px 22px rgba(0,0,0,.45),0 0 18px rgba(255,43,74,.18);
+  }
+  .float-text.crit{
+    top:24%;font-size:clamp(19px,calc(var(--size) * .08),29px);color:#fffbe0;letter-spacing:1px;
+    text-shadow:0 0 20px rgba(255,215,0,1),0 0 46px rgba(255,170,0,.85),0 0 80px rgba(255,120,0,.55);
+    background:linear-gradient(180deg,rgba(70,46,0,.92),rgba(26,16,0,.92));border:1px solid rgba(255,215,0,.85);
+    box-shadow:0 6px 26px rgba(0,0,0,.5),0 0 34px rgba(255,200,0,.55),inset 0 0 18px rgba(255,215,0,.25);
+    animation:floatUpCrit 1.15s ease-out forwards;
+  }
+  @keyframes floatUpCrit{0%{opacity:0;transform:translate(-50%,16px) scale(.6) rotate(-4deg);}16%{opacity:1;transform:translate(-50%,0) scale(1.18) rotate(1deg);}30%{transform:translate(-50%,0) scale(1) rotate(0deg);}100%{opacity:0;transform:translate(-50%,-58px) scale(1.04);}}
+  @keyframes floatUp{0%{opacity:0;transform:translate(-50%,12px) scale(.85);}18%{opacity:1;transform:translate(-50%,0) scale(1.06);}100%{opacity:0;transform:translate(-50%,-52px) scale(1);}}
+  .bang{
+    position:absolute;left:50%;top:44%;z-index:10;pointer-events:none;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-family:Impact,"Arial Black","Microsoft YaHei",sans-serif;font-style:italic;font-weight:900;
+    font-size:calc(var(--size) * .32);line-height:1;letter-spacing:2px;white-space:nowrap;color:#fff;
+    -webkit-text-stroke:2px #ff2b4a;text-shadow:0 0 18px #ff2b4a,0 0 46px #ff2b4a,0 0 90px rgba(255,43,74,.9);
+    transform:translate(-50%,-50%) scale(.3) rotate(-8deg);
+  }
+  .bang em{display:block;font-style:normal;font-family:var(--font-ui);font-size:calc(var(--size) * .05);font-weight:900;letter-spacing:.6px;line-height:1.1;color:#ffe1e6;-webkit-text-stroke:0;text-shadow:0 0 12px rgba(255,43,74,.95),0 2px 0 rgba(80,0,10,.6);white-space:nowrap;}
+  .bang.show{animation:bangPop .9s cubic-bezier(.16,.86,.3,1) forwards;}
+  @keyframes bangPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(-12deg);}12%{opacity:1;transform:translate(-50%,-50%) scale(1.28) rotate(-5deg);}26%{transform:translate(-50%,-50%) scale(.98) rotate(-5deg);}70%{opacity:1;transform:translate(-50%,-50%) scale(1.03) rotate(-5deg);}100%{opacity:0;transform:translate(-50%,-50%) scale(1.1) rotate(-5deg);}}
+
+  .b-dot{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;vertical-align:1px;background:radial-gradient(circle at 35% 30%,#ffe27a,#ff2b4a 70%);box-shadow:0 0 7px rgba(255,43,74,.7);}
+
+  /* ===== bottom dock ===== */
+  .dock{flex:0 0 auto;padding:11px 14px;border-radius:18px;}
+  .idle-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,460px);grid-template-areas:"chips row";gap:10px 16px;align-items:center;}
+  .stake-chips{grid-area:chips;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;min-width:0;}
+  .chip{
+    height:34px;border-radius:10px;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums;
+    border:1px solid rgba(0,255,255,.28);background:rgba(0,255,255,.06);color:#d9f6ff;
+    font-family:var(--font-num);font-size:13.5px;font-weight:800;letter-spacing:.2px;
+    transition:transform .12s ease,background .18s,border-color .18s,box-shadow .18s,color .18s;
+  }
+  .chip:hover:not(:disabled){background:rgba(0,255,255,.14);border-color:rgba(0,255,255,.55);transform:translateY(-1px);}
+  .chip:active:not(:disabled){transform:translateY(0) scale(.97);}
+  .chip.active{color:#021418;border-color:#8ffcff;background:linear-gradient(135deg,#8ffcff 0%,#00f0ff 45%,#00b6cc 100%);box-shadow:0 0 18px rgba(0,255,255,.38),inset 0 1px 0 rgba(255,255,255,.6);}
+  .stake-row{grid-area:row;display:flex;align-items:stretch;gap:8px;min-width:0;}
+  .stake-input{
+    flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:3px;min-height:54px;padding:0 12px;border-radius:12px;
+    background:rgba(0,0,0,.32);border:1px solid rgba(0,255,255,.2);transition:.2s;
+  }
+  .stake-input:focus-within{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,255,255,.1),0 0 20px rgba(0,255,255,.15);}
+  .stake-input.shake-x{animation:nudge .3s ease-in-out;}
+  @keyframes nudge{25%{transform:translateX(-4px);}50%{transform:translateX(4px);}75%{transform:translateX(-2px);}}
+  .stake-input span{font-family:var(--font-num);font-size:19px;font-weight:900;color:var(--gold);}
+  .stake-input input{width:100%;min-width:0;background:transparent;border:0;outline:0;color:#fff;font-family:var(--font-num);font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;}
+  .stake-input input::-webkit-outer-spin-button,.stake-input input::-webkit-inner-spin-button,.custom-recharge input::-webkit-outer-spin-button,.custom-recharge input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .stake-input input[type=number],.custom-recharge input[type=number]{-moz-appearance:textfield;appearance:textfield;}
+  .stake-step{display:flex;flex-direction:column;gap:4px;flex:0 0 46px;min-height:54px;}
+  .step-btn{
+    flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;padding:0;border-radius:9px;cursor:pointer;
+    border:1px solid rgba(0,255,255,.34);background:rgba(0,255,255,.08);color:var(--cyan);font-size:14px;line-height:1;
+    transition:transform .12s ease,background .16s,border-color .16s,box-shadow .16s;
+  }
+  .step-btn:hover{background:rgba(0,255,255,.16);border-color:rgba(0,255,255,.6);box-shadow:0 0 12px rgba(0,255,255,.24);}
+  .step-btn:active{transform:scale(.94);}
+  .stake-row .btn-start{flex:1.15;}
+
+  /* ===== round 14: pressure ring / danger / lock / strategy / round button ===== */
+  .pressure-ring{position:absolute;left:50%;top:50%;width:calc(var(--size) * .968);height:calc(var(--size) * .968);margin:calc(var(--size) * -.484) 0 0 calc(var(--size) * -.484);z-index:1;pointer-events:none;overflow:visible;}
+  .pr-track{fill:none;stroke:rgba(0,255,255,.1);stroke-width:2;}
+  .pr-seg{fill:none;stroke:var(--c);stroke-width:2.6;stroke-linecap:round;opacity:.13;transition:opacity .25s ease,filter .25s ease;}
+  .pr-seg.on{opacity:1;filter:drop-shadow(0 0 2px var(--c)) drop-shadow(0 0 6px var(--c));}
+  .cylinder-wrap.danger{animation:cylTremble .3s linear infinite;}
+  .cylinder-wrap.danger .pressure-ring{filter:drop-shadow(0 0 9px rgba(255,90,40,.5));}
+  .cylinder-wrap.hot .cylinder{box-shadow:0 0 0 2px rgba(255,43,74,.8),0 0 34px rgba(255,43,74,.45),0 0 84px rgba(255,43,74,.22),inset 0 0 28px rgba(0,0,0,.85),inset 0 4px 8px rgba(255,255,255,.12);}
+  @keyframes cylTremble{0%,100%{transform:translate3d(0,0,0);}25%{transform:translate3d(-2px,1px,0);}50%{transform:translate3d(1.6px,-1.4px,0);}75%{transform:translate3d(-1.2px,-1px,0);}}
+  .danger-glow{position:fixed;inset:0;z-index:440;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 46%,rgba(255,43,74,0) 36%,rgba(255,20,45,.17) 70%,rgba(255,0,40,.36) 100%);transition:opacity .4s ease;}
+  .danger-glow.active{animation:dangerBreath 1.7s ease-in-out infinite;}
+  @keyframes dangerBreath{0%,100%{opacity:.32;}50%{opacity:1;}}
+  .cylinder.slow-spin{transition-duration:760ms;transition-timing-function:cubic-bezier(.16,.72,.24,1);filter:blur(1.2px) brightness(1.12);}
+  .layout.slowmo .stage{animation:slowZoom 1.15s ease-in-out both;}
+  @keyframes slowZoom{0%{transform:scale(1);}36%{transform:scale(1.06);}100%{transform:scale(1);}}
+  .locked-chip{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);z-index:9;display:flex;align-items:baseline;gap:5px;padding:4px 12px;border-radius:999px;white-space:nowrap;font-size:11.5px;font-weight:800;letter-spacing:.4px;color:#ffe9a3;background:rgba(40,28,0,.84);border:1px solid rgba(255,215,0,.62);box-shadow:0 0 18px rgba(255,215,0,.22),inset 0 0 12px rgba(255,215,0,.08);pointer-events:none;}
+  .locked-chip b{font-family:var(--font-num);font-size:14.5px;font-weight:900;color:var(--gold);text-shadow:0 0 12px rgba(255,215,0,.5);font-variant-numeric:tabular-nums;}
+  .locked-chip.bump{animation:lockBump .5s ease-out;}
+  @keyframes lockBump{0%{transform:translateX(-50%) scale(1);}35%{transform:translateX(-50%) scale(1.16);}100%{transform:translateX(-50%) scale(1);}}
+  .crit-fx.streak-fx{top:58%;}
+  .crit-fx.streak-fx span{font-size:clamp(30px,6.4vw,66px);}
+  .crit-fx.streak-fx em{letter-spacing:1.6px;}
+
+  .play-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;}
+  .strategy-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px;}
+  .strategy-bar.two{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .strategy-bar.pop{animation:stratPop .3s cubic-bezier(.2,.9,.3,1.15);}
+  @keyframes stratPop{0%{opacity:0;transform:translateY(8px) scale(.97);}100%{opacity:1;transform:none;}}
+  .strat-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:40px;padding:4px 6px;border-radius:11px;cursor:pointer;text-align:center;transition:transform .12s ease,background .16s,border-color .16s,box-shadow .16s,opacity .16s;
+    border:1px solid rgba(0,255,255,.34);background:rgba(0,255,255,.07);color:#e6fbff;}
+  .strat-btn b{max-width:100%;font-size:12.5px;font-weight:900;letter-spacing:.3px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .strat-btn small{max-width:100%;font-family:var(--font-num);font-size:9.5px;font-weight:700;letter-spacing:.1px;line-height:1.2;color:#9fdce8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .strat-btn:hover:not(:disabled){background:rgba(0,255,255,.15);border-color:rgba(0,255,255,.65);transform:translateY(-1px);}
+  .strat-btn:active:not(:disabled){transform:scale(.97);}
+  .strat-btn:disabled{opacity:.36;cursor:not-allowed;filter:grayscale(.4);}
+  .strat-btn.lock{border-color:rgba(255,215,0,.5);background:rgba(255,215,0,.09);color:#fff2b8;box-shadow:0 0 16px rgba(255,215,0,.12);}
+  .strat-btn.lock small{color:#f0cf72;}
+  .strat-btn.lock:hover:not(:disabled){background:rgba(255,215,0,.2);border-color:rgba(255,215,0,.85);box-shadow:0 0 20px rgba(255,215,0,.3);}
+  .strat-btn.lock.ready{animation:lockBreath 1.6s ease-in-out infinite;}
+  @keyframes lockBreath{50%{box-shadow:0 0 22px rgba(255,215,0,.5);}}
+
+  .btn-round{
+    --rbtn:clamp(74px,10vh,96px);
+    position:relative;flex:0 0 auto;width:var(--rbtn);height:var(--rbtn);border-radius:50%;padding:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;user-select:none;
+    border:0;overflow:hidden;text-align:center;color:#021418;font-family:var(--font-ui);
+    background:radial-gradient(circle at 34% 26%,#d6feff 0%,#8ffcff 22%,#00e6f5 52%,#00a8bd 100%);
+    box-shadow:0 0 0 2px rgba(140,250,255,.55),0 10px 30px rgba(0,255,255,.3),0 0 44px rgba(0,255,255,.22),inset 0 2px 0 rgba(255,255,255,.7),inset 0 -6px 12px rgba(0,80,95,.45);
+    transition:transform .12s ease,box-shadow .2s ease,filter .2s ease,opacity .2s ease;
+  }
+  .btn-round .btn-title{font-family:var(--font-ui);font-size:calc(var(--rbtn) * .27);font-weight:900;letter-spacing:2px;line-height:1.05;white-space:nowrap;padding-left:2px;}
+  .btn-round small{font-size:calc(var(--rbtn) * .125);font-weight:800;letter-spacing:.2px;color:#03323b;opacity:.86;white-space:nowrap;}
+  .btn-round:hover:not(:disabled){transform:translateY(-2px) scale(1.02);filter:brightness(1.07);}
+  .btn-round:active:not(:disabled){transform:scale(.96);}
+  .btn-round:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.5) brightness(.86);}
+  .btn-round.auto{
+    color:#2a0500;
+    background:radial-gradient(circle at 34% 26%,#fff0c4 0%,#ffd36a 24%,#ff9a2e 56%,#e2520a 100%);
+    box-shadow:0 0 0 2px rgba(255,220,140,.8),0 0 34px rgba(255,150,30,.55),0 0 70px rgba(255,90,0,.35),inset 0 2px 0 rgba(255,255,255,.7),inset 0 -6px 12px rgba(120,40,0,.45);
+    animation:autoPulse .7s ease-in-out infinite;
+  }
+  .btn-round.auto small{color:#4a1d00;}
+  @keyframes autoPulse{50%{box-shadow:0 0 0 2px rgba(255,235,180,.95),0 0 46px rgba(255,170,50,.8),0 0 96px rgba(255,90,0,.5),inset 0 2px 0 rgba(255,255,255,.7),inset 0 -6px 12px rgba(120,40,0,.45);}}
+  .btn-round::after{content:"";position:absolute;top:-20%;left:-60%;width:50%;height:140%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg) rotate(18deg);transition:left .5s ease;}
+  .btn-round:not(:disabled):hover::after{left:130%;}
+  .btn-round.auto::after{display:none;}
+
+  /* ===== buttons ===== */
+  .btn{
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    min-height:62px;padding:10px 12px;border:0;border-radius:13px;overflow:hidden;
+    cursor:pointer;text-align:center;user-select:none;
+    transition:transform .12s ease,box-shadow .2s ease,filter .2s ease,opacity .2s ease;
+  }
+  .btn .btn-title{max-width:100%;font-family:var(--font-ui);font-size:20px;font-weight:900;letter-spacing:1.5px;line-height:1.15;white-space:nowrap;}
+  .btn .btn-title b{font-family:var(--font-num);font-weight:900;letter-spacing:0;font-variant-numeric:tabular-nums;}
+  .btn small{max-width:100%;font-size:10.5px;font-weight:600;letter-spacing:.2px;line-height:1.3;opacity:.86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .btn::after{content:"";position:absolute;top:0;left:-140%;width:55%;height:100%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-22deg);transition:left .55s ease;}
+  .btn:not(:disabled):hover::after{left:150%;}
+  .btn:not(:disabled):hover{transform:translateY(-2px);filter:brightness(1.07);}
+  .btn:not(:disabled):active{transform:translateY(0) scale(.985);}
+  .btn:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.5) brightness(.86);}
+  .btn-start{color:#021418;background:linear-gradient(135deg,#8ffcff 0%,#00f0ff 35%,#00b6cc 100%);box-shadow:0 10px 26px rgba(0,255,255,.2),inset 0 1px 0 rgba(255,255,255,.6);}
+  .btn-start small{color:#03323b;opacity:.86;}
+  .btn-start .btn-title{font-size:22px;}
+  .btn-start.ready{animation:cyanBreath 2.2s ease-in-out infinite;}
+  @keyframes cyanBreath{50%{box-shadow:0 10px 34px rgba(0,255,255,.46),0 0 0 1px rgba(150,250,255,.5),inset 0 1px 0 rgba(255,255,255,.6);}}
+  .btn-cash{width:100%;color:#1a1200;background:linear-gradient(135deg,#fff0a0 0%,#ffd700 32%,#e6ae00 72%,#b98200 100%);box-shadow:0 10px 28px rgba(255,215,0,.25),inset 0 1px 0 rgba(255,255,255,.75),inset 0 -2px 0 rgba(120,80,0,.35);}
+  .btn-cash .cash-title{display:flex;align-items:baseline;justify-content:center;gap:6px;font-family:var(--font-ui);font-size:14px;font-weight:900;letter-spacing:1.5px;line-height:1.1;color:#4a2f00;white-space:nowrap;}
+  .btn-cash .cash-amt{display:inline-block;font-family:var(--font-num);font-weight:900;font-size:clamp(22px,2.3vw,30px);letter-spacing:-.5px;line-height:1;color:#1a1200;font-variant-numeric:tabular-nums;text-shadow:0 1px 0 rgba(255,255,255,.35);transform-origin:center center;}
+  .btn-cash .cash-amt.sz-md{font-size:clamp(20px,2vw,26px);}
+  .btn-cash .cash-amt.sz-sm{font-size:clamp(17px,1.75vw,22px);}
+  .btn-cash .cash-amt.sz-xs{font-size:clamp(14px,1.5vw,18px);letter-spacing:-.8px;}
+  .btn-cash small{color:#4a3500;opacity:.9;}
+  .btn-cash.ready{animation:goldBreath 1.9s ease-in-out infinite;}
+  @keyframes goldBreath{50%{box-shadow:0 10px 36px rgba(255,215,0,.5),0 0 0 1px rgba(255,235,140,.5),inset 0 1px 0 rgba(255,255,255,.75);}}
+
+  /* ===== effects ===== */
+  .red-flash{position:fixed;inset:0;z-index:500;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 42%,rgba(255,90,110,.42),rgba(255,20,50,.32) 35%,rgba(120,0,15,.62) 100%);}
+  .red-flash.active{animation:redFlash .86s ease-out forwards;}
+  @keyframes redFlash{0%{opacity:0;}8%{opacity:1;}32%{opacity:.72;}100%{opacity:0;}}
+  .layout.shake{animation:shake .6s cubic-bezier(.36,.07,.19,.97) both;}
+  @keyframes shake{10%,90%{transform:translate3d(-3px,1px,0) rotate(-.3deg);}20%,80%{transform:translate3d(5px,-2px,0) rotate(.4deg);}30%,50%,70%{transform:translate3d(-8px,2px,0) rotate(-.6deg);}40%,60%{transform:translate3d(8px,-2px,0) rotate(.6deg);}}
+
+  /* ===== modals ===== */
+  .modal{
+    position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;
+    padding:12px;overflow:hidden;background:rgba(3,4,10,.72);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:fadeIn .2s ease-out;
+  }
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+  .modal-card{
+    width:min(620px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;
+    padding:16px 18px 18px;border-radius:18px;
+    background:linear-gradient(180deg,rgba(20,23,45,.86),rgba(10,12,25,.9));
+    border:1px solid rgba(0,255,255,.36);
+    box-shadow:0 30px 100px rgba(0,0,0,.75),0 0 60px rgba(0,255,255,.14),inset 0 0 40px rgba(0,255,255,.03);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    animation:modalIn .24s cubic-bezier(.2,.9,.3,1);scrollbar-width:thin;scrollbar-color:rgba(0,255,255,.3) transparent;
+  }
+  @keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.98);}to{opacity:1;transform:none;}}
+  .modal-card::-webkit-scrollbar{width:6px;}
+  .modal-card::-webkit-scrollbar-thumb{background:rgba(0,255,255,.22);border-radius:999px;}
+  .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid rgba(0,255,255,.12);}
+  .modal-head h2{margin-top:3px;font-size:19px;font-weight:900;letter-spacing:1.2px;color:#fff;line-height:1.2;}
+  .eyebrow.red{color:var(--red);}
+  .icon-btn{width:34px;height:34px;flex-shrink:0;border-radius:10px;cursor:pointer;transition:.2s;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#cfd9ee;font-size:21px;line-height:1;}
+  .icon-btn:hover{border-color:rgba(255,43,74,.6);color:#fff;background:rgba(255,43,74,.15);}
+
+  /* help modal */
+  .help-card{width:min(430px,100%);}
+  .rules-list{list-style:none;display:grid;grid-template-columns:1fr;gap:7px;margin-top:12px;}
+  .rules-list li{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);font-size:12.5px;line-height:1.55;color:#d5e2f7;}
+  .rules-list em{font-style:normal;font-family:var(--font-num);color:var(--gold);font-weight:900;}
+
+  /* admin modal */
+  .admin-section{padding:12px 0 0;}
+  .admin-section + .admin-section{margin-top:11px;border-top:1px solid rgba(255,255,255,.07);}
+  .admin-section h3{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;font-weight:800;letter-spacing:.8px;color:#f1f6ff;}
+  .admin-balance{margin-bottom:8px;font-size:11.5px;color:var(--muted);}
+  .admin-balance strong{margin-left:5px;font-family:var(--font-num);font-size:20px;font-weight:900;color:var(--gold);text-shadow:0 0 14px rgba(255,215,0,.3);}
+  .recharge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:8px;}
+  .admin-chip{height:38px;border-radius:10px;cursor:pointer;transition:.18s;border:1px solid rgba(0,255,255,.24);background:rgba(0,255,255,.06);color:var(--cyan);font-family:var(--font-num);font-size:13px;font-weight:800;}
+  .admin-chip:hover{background:rgba(0,255,255,.16);box-shadow:0 0 16px rgba(0,255,255,.22);transform:translateY(-1px);}
+  .custom-recharge{display:flex;gap:7px;margin-bottom:7px;}
+  .custom-recharge input{flex:1;min-width:0;height:40px;padding:0 11px;border-radius:10px;outline:none;transition:.2s;border:1px solid rgba(0,255,255,.2);background:rgba(0,0,0,.32);color:#fff;font-family:var(--font-num);font-size:14px;font-weight:700;}
+  .custom-recharge input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,255,255,.1);}
+  .admin-primary{height:40px;padding:0 18px;border:0;border-radius:10px;cursor:pointer;transition:.18s;background:linear-gradient(135deg,#8ffcff,#00d8e8);color:#021418;font-size:13px;font-weight:900;letter-spacing:1px;}
+  .admin-primary:hover{filter:brightness(1.08);box-shadow:0 0 18px rgba(0,255,255,.3);}
+  .text-danger-btn,.text-btn{padding:0;border:0;background:none;cursor:pointer;font-size:11px;font-weight:700;text-decoration:underline;text-underline-offset:2px;}
+  .text-danger-btn{color:#ff8395;}
+  .text-danger-btn:hover{color:#fff;}
+  .text-btn{margin-left:8px;color:var(--cyan);}
+  .text-btn:disabled{opacity:.35;cursor:not-allowed;text-decoration:none;}
+  .admin-section.rig-section{margin-top:12px;padding:11px 12px 10px;border:1px solid rgba(255,43,74,.28);border-radius:13px;background:linear-gradient(180deg,rgba(255,43,74,.08),rgba(255,43,74,.02));}
+  .hidden-tag{padding:2px 7px;border-radius:999px;font-size:8.5px;font-weight:800;letter-spacing:.8px;color:#ffd7dd;background:rgba(255,43,74,.3);border:1px solid rgba(255,43,74,.55);}
+  .admin-desc{margin-bottom:8px;font-size:10.5px;line-height:1.55;color:#c5aeb5;}
+  .rig-options{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;}
+  .rig-btn{height:40px;border-radius:10px;cursor:pointer;transition:.18s;border:1px solid rgba(255,43,74,.38);background:rgba(255,43,74,.08);color:#ffc4cd;font-size:12px;font-weight:800;letter-spacing:.3px;}
+  .rig-btn:hover{background:rgba(255,43,74,.18);color:#fff;}
+  .rig-btn.active{color:#fff;border-color:#ff6b80;background:linear-gradient(135deg,rgba(255,43,74,.85),rgba(170,10,35,.9));box-shadow:0 0 20px rgba(255,43,74,.4);}
+  .rig-status{display:flex;flex-wrap:wrap;align-items:center;font-size:10.5px;line-height:1.55;color:#c5aeb5;}
+  .rig-status strong{margin-left:3px;color:#fff;}
+  .rig-status strong.ok{color:#7df3ff;}
+  .rig-status strong.danger{color:#ff7a8e;}
+  .danger-btn{width:100%;height:38px;border-radius:10px;cursor:pointer;transition:.18s;border:1px solid rgba(255,43,74,.45);background:rgba(255,43,74,.1);color:#ffb3bf;font-size:12px;font-weight:800;letter-spacing:.3px;}
+  .danger-btn:hover{background:rgba(255,43,74,.22);color:#fff;box-shadow:0 0 20px rgba(255,43,74,.25);}
+
+  /* admin config panel */
+  .cfg-section{padding-top:10px;}
+  .cfg-tag{padding:2px 7px;border-radius:999px;font-size:8.5px;font-weight:800;letter-spacing:.8px;color:#c9fbff;background:rgba(0,255,255,.12);border:1px solid rgba(0,255,255,.4);font-family:var(--font-num);}
+  .rtp-bar{margin-bottom:8px;padding:8px 10px;border-radius:11px;border:1px solid rgba(0,255,255,.24);background:linear-gradient(180deg,rgba(0,255,255,.07),rgba(0,255,255,.02));transition:border-color .2s,background .2s,box-shadow .2s;}
+  .rtp-bar.warn{border-color:rgba(255,43,74,.7);background:linear-gradient(180deg,rgba(255,43,74,.18),rgba(255,43,74,.04));box-shadow:0 0 20px rgba(255,43,74,.28);}
+  .rtp-main{display:flex;align-items:baseline;gap:8px;font-size:11px;color:var(--muted);}
+  .rtp-main strong{font-family:var(--font-num);font-size:22px;font-weight:900;line-height:1;color:#7df3ff;text-shadow:0 0 14px rgba(0,255,255,.35);font-variant-numeric:tabular-nums;}
+  .rtp-bar.warn .rtp-main strong{color:#ff5c74;text-shadow:0 0 16px rgba(255,43,74,.65);}
+  .rtp-main em{margin-left:auto;font-style:normal;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;color:#7df3ff;background:rgba(0,255,255,.1);border:1px solid rgba(0,255,255,.35);white-space:nowrap;}
+  .rtp-bar.warn .rtp-main em{color:#fff;background:rgba(255,43,74,.8);border-color:#ff6b80;animation:cfgWarn 1s ease-in-out infinite;}
+  @keyframes cfgWarn{50%{box-shadow:0 0 14px rgba(255,43,74,.85);}}
+  .rtp-bonus{margin-top:6px;font-size:10px;font-weight:700;line-height:1.4;color:#9fdce8;}
+  .rtp-bonus.bad{color:#ff9aa9;}
+  .rtp-tiers{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;}
+  .rtp-tiers span{font-family:var(--font-num);font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.28);border:1px solid rgba(0,255,255,.18);color:#b9e9f5;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .rtp-tiers span.bad{color:#ffd0d7;border-color:rgba(255,43,74,.65);background:rgba(255,43,74,.24);}
+  .cfg-grid{display:grid;gap:4px;margin-bottom:7px;}
+  .cfg-row{display:grid;grid-template-columns:34px repeat(4,minmax(0,1fr));gap:4px;align-items:center;}
+  .cfg-row b{font-size:10.5px;font-weight:800;color:var(--cyan);white-space:nowrap;}
+  .cfg-head span{font-size:9px;font-weight:700;color:var(--muted);letter-spacing:.2px;white-space:nowrap;text-align:center;overflow:hidden;text-overflow:ellipsis;}
+  .cfg-head span:first-child{text-align:left;}
+  .cfg-grid input{width:100%;min-width:0;height:31px;padding:0 4px;border-radius:8px;outline:none;border:1px solid rgba(0,255,255,.22);background:rgba(0,0,0,.34);color:#fff;font-family:var(--font-num);font-size:11.5px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield;transition:border-color .18s,box-shadow .18s;}
+  .cfg-grid input::-webkit-outer-spin-button,.cfg-grid input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .cfg-grid input:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,255,255,.12);}
+  .cfg-grid input.ro{color:var(--gold);border-color:rgba(255,215,0,.28);background:rgba(255,215,0,.05);}
+  .cfg-grid.cfg-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .cfg-grid.cfg-4{grid-template-columns:repeat(4,minmax(0,1fr));}
+  .cfg-grid.cfg-5{grid-template-columns:repeat(5,minmax(0,1fr));}
+  .cfg-cell{display:flex;flex-direction:column;gap:3px;min-width:0;}
+  .cfg-cell span{font-size:9px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cfg-actions{display:flex;gap:7px;margin-top:2px;}
+  .cfg-actions .admin-primary{flex:0 0 96px;height:36px;padding:0 10px;}
+  .cfg-reset-btn{flex:1;height:36px;border-radius:10px;cursor:pointer;transition:.18s;border:1px solid rgba(255,215,0,.45);background:rgba(255,215,0,.08);color:#ffe9a3;font-size:12px;font-weight:800;letter-spacing:.3px;}
+  .cfg-reset-btn:hover{background:rgba(255,215,0,.18);color:#fff;box-shadow:0 0 16px rgba(255,215,0,.25);}
+  .cfg-note{margin-top:6px;font-size:9.5px;line-height:1.5;color:#7d89a8;}
+
+  .toast{
+    position:fixed;left:50%;top:12px;bottom:auto;z-index:1000;width:max-content;max-width:min(90vw,560px);
+    padding:9px 16px;border-radius:11px;pointer-events:none;text-align:center;
+    border:1px solid rgba(0,255,255,.35);background:rgba(10,14,28,.96);color:#eaf6ff;font-size:12.5px;font-weight:600;line-height:1.4;
+    box-shadow:0 14px 36px rgba(0,0,0,.5),0 0 24px rgba(0,255,255,.14);
+    opacity:0;transform:translate(-50%,-12px);transition:opacity .22s ease,transform .22s ease;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  .toast.gold{border-color:rgba(255,215,0,.6);color:#fff2b0;box-shadow:0 14px 36px rgba(0,0,0,.5),0 0 26px rgba(255,215,0,.2);}
+  .toast.danger{border-color:rgba(255,43,74,.65);color:#ffd0d7;box-shadow:0 14px 36px rgba(0,0,0,.5),0 0 26px rgba(255,43,74,.22);}
+
+  /* ===== responsive: tablet / phone portrait ===== */
+  @media (max-width:1180px) and (min-width:901px){
+    .topbar{gap:12px;padding:8px 14px;}
+    .top-stats{gap:0 20px;}
+    .layout{padding:9px 12px 10px;gap:8px;}
+    .stage-card{padding:8px 10px;}
+  }
+  @media (max-width:900px){
+    .topbar{flex-wrap:wrap;gap:5px 10px;padding:7px 12px;}
+    .brand{gap:8px;}
+    .brand-mark{width:34px;height:34px;}
+    .brand-text h1{font-size:20px;letter-spacing:2.5px;}
+    .brand-text p{display:none;}
+    .top-actions{gap:6px;}
+    .top-stats{order:3;flex:1 0 100%;margin-left:0;grid-template-columns:1.05fr .56fr .89fr;gap:0;}
+    .stat strong#topMult{font-size:clamp(12.5px,4vw,18px);}
+    #topMult.sz-sm{font-size:clamp(11px,3.4vw,15px);}
+    #topMult.sz-xs{font-size:clamp(9.5px,2.9vw,13px);}
+    .stat span{font-size:8.5px;letter-spacing:.3px;}
+    .stat strong{font-size:clamp(12.5px,4vw,18px);}
+    .stat strong#balanceText{font-size:clamp(12.5px,4vw,18px);}
+    #balanceText.sz-sm{font-size:clamp(11px,3.4vw,15px);}
+    #balanceText.sz-xs{font-size:clamp(9.5px,2.9vw,13px);letter-spacing:-.5px;}
+
+    .layout{padding:8px 10px 8px;gap:8px;}
+
+    .stage-card{padding:6px 10px;border-radius:16px;}
+    .core-top{left:10px;top:8px;gap:6px;}
+    .rig-badge{font-size:9px;padding:2px 7px;}
+    .cylinder-wrap{--size:min(82vw,42vh,380px);}
+
+    .dock{padding:9px 10px;border-radius:16px;}
+    .idle-panel{grid-template-columns:minmax(0,1fr);grid-template-areas:"chips" "row";gap:6px;}
+    .stake-chips{gap:6px;}
+    .chip{height:34px;font-size:13px;}
+    .stake-row{gap:7px;}
+    .stake-input{flex:1 1 auto;min-height:48px;padding:0 10px;}
+    .stake-input span{font-size:17px;}
+    .stake-input input{font-size:20px;}
+    .stake-step{flex:0 0 40px;min-height:48px;gap:3px;}
+    .step-btn{font-size:13px;}
+    .btn-start{min-height:48px;padding:6px 8px;}
+    .btn-start .btn-title{font-size:20px;}
+    .btn small{font-size:9.5px;}
+
+    .play-actions{grid-template-columns:minmax(0,1fr) auto;gap:8px;}
+    .strategy-bar{gap:5px;margin-bottom:6px;}
+    .strat-btn{min-height:36px;padding:3px 4px;border-radius:9px;}
+    .strat-btn b{font-size:11.5px;}
+    .strat-btn small{font-size:8.5px;}
+    .btn-round{--rbtn:clamp(64px,8.6vh,80px);}
+    .locked-chip{bottom:6px;padding:3px 9px;font-size:10.5px;}
+    .locked-chip b{font-size:13px;}
+    .btn-cash,.btn-shoot{min-height:56px;padding:6px 8px;}
+    .btn-shoot .btn-title{font-size:18px;letter-spacing:.6px;}
+    .btn-cash .cash-title{font-size:13px;gap:4px;letter-spacing:1px;}
+    .btn-cash .cash-amt{font-size:clamp(21px,6vw,28px);}
+    .btn-cash .cash-amt.sz-md{font-size:clamp(19px,5.4vw,25px);}
+    .btn-cash .cash-amt.sz-sm{font-size:clamp(16px,4.5vw,21px);}
+    .btn-cash .cash-amt.sz-xs{font-size:13px;}
+
+    .modal{padding:10px;}
+    .modal-card{max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);padding:13px 13px 14px;border-radius:16px;}
+    .modal-head{padding-bottom:8px;}
+    .modal-head h2{font-size:17px;}
+    .icon-btn{width:32px;height:32px;font-size:19px;}
+    .rules-list{gap:6px;margin-top:10px;}
+    .rules-list li{padding:7px 9px;font-size:12px;line-height:1.5;}
+    .admin-section{padding-top:10px;}
+    .recharge-grid{grid-template-columns:repeat(2,1fr);}
+    .rig-options{grid-template-columns:1fr 1fr;}
+    .cfg-row{grid-template-columns:30px repeat(4,minmax(0,1fr));gap:3px;}
+    .cfg-grid input{height:29px;font-size:11px;padding:0 2px;}
+    .cfg-cell span{font-size:8.5px;}
+    .rtp-main strong{font-size:20px;}
+    .cfg-actions .admin-primary{flex-basis:84px;}
+  }
+  @media (max-width:360px){
+    .topbar{padding:6px 10px;}
+    .brand-mark{width:30px;height:30px;}
+    .brand-text h1{font-size:18px;letter-spacing:2px;}
+    .icon-help{width:31px;height:31px;font-size:17px;}
+    .sfx-btn,.admin-btn{height:31px;}
+    .sfx-btn{width:36px;}
+    .admin-btn{padding:0 8px;font-size:9.5px;}
+    .stat span{font-size:8px;letter-spacing:.1px;}
+    .stat strong{font-size:12.5px;}
+    .stat strong#balanceText{font-size:12.5px;}
+    #balanceText.sz-sm{font-size:11px;}
+    #balanceText.sz-xs{font-size:9.5px;}
+    .chip{height:32px;font-size:12px;}
+    .stake-input{padding:0 8px;}
+    .stake-input span{font-size:16px;}
+    .stake-input input{font-size:19px;}
+    .stake-step{flex-basis:36px;}
+    .step-btn{font-size:12px;}
+    .btn-round{--rbtn:60px;}
+    .strat-btn b{font-size:10.5px;}
+    .strat-btn small{font-size:8px;}
+  }
+
+  /* short phones: tighter chrome */
+  @media (max-width:900px) and (max-height:840px){
+    .topbar{padding:6px 11px;gap:4px 9px;}
+    .brand-mark{width:32px;height:32px;}
+    .brand-text h1{font-size:19px;}
+    .stat span{font-size:8px;}
+    .layout{padding:6px 10px 7px;gap:6px;}
+    .stage-card{padding:5px 9px;}
+    .cylinder-wrap{--size:min(78vw,40vh,300px);}
+
+    .dock{padding:8px 10px;}
+    .idle-panel{gap:5px;}
+    .chip{height:32px;}
+    .stake-input{min-height:44px;}
+    .stake-step{min-height:44px;}
+    .btn-start{min-height:44px;}
+    .btn-start .btn-title{font-size:19px;}
+    .btn-cash,.btn-shoot{min-height:52px;}
+    .btn-shoot .btn-title{font-size:17px;}
+    .strategy-bar{margin-bottom:5px;}
+    .strat-btn{min-height:32px;padding:2px 4px;}
+    .strat-btn b{font-size:11px;}
+    .strat-btn small{font-size:8px;}
+    .btn-round{--rbtn:60px;}
+    .locked-chip{bottom:5px;padding:3px 8px;font-size:10px;}
+    .locked-chip b{font-size:12px;}
+  }
+  @media (max-width:900px) and (max-height:620px){
+    .topbar{padding:5px 9px;gap:3px 7px;}
+    .brand-mark{width:28px;height:28px;}
+    .brand-text h1{font-size:17px;letter-spacing:2px;}
+    .icon-help{width:29px;height:29px;font-size:16px;}
+    .sfx-btn,.admin-btn{height:29px;}
+    .sfx-btn{width:34px;}
+    .admin-btn{padding:0 7px;font-size:9px;}
+    .stat span{font-size:7.5px;}
+    .stat strong{font-size:12px;}
+    .stat strong#balanceText{font-size:12px;}
+    .layout{padding:5px 8px 6px;gap:5px;}
+    .stage-card{padding:4px 8px;border-radius:14px;}
+    .core-top{left:8px;top:5px;}
+    .cylinder-wrap{--size:min(74vw,36vh,240px);}
+
+    .dock{padding:6px 8px;border-radius:14px;}
+    .idle-panel{gap:4px;}
+    .chip{height:30px;font-size:12px;border-radius:8px;}
+    .stake-chips{gap:4px;}
+    .stake-row{gap:5px;}
+    .stake-input{min-height:40px;padding:0 8px;border-radius:10px;}
+    .stake-input span{font-size:15px;}
+    .stake-input input{font-size:18px;}
+    .stake-step{flex-basis:34px;min-height:40px;gap:2px;}
+    .step-btn{font-size:11px;border-radius:8px;}
+    .btn{border-radius:11px;}
+    .btn-start{min-height:40px;padding:4px 6px;gap:1px;}
+    .btn-start .btn-title{font-size:17px;}
+    .btn small{font-size:8.5px;}
+    .btn-cash,.btn-shoot{min-height:46px;padding:4px 6px;gap:1px;}
+    .btn-shoot .btn-title{font-size:15.5px;letter-spacing:.2px;}
+    .btn-cash .cash-title{font-size:12px;gap:3px;letter-spacing:.6px;}
+    .btn-cash .cash-amt{font-size:clamp(19px,5.4vw,24px);}
+    .btn-cash .cash-amt.sz-md{font-size:clamp(17px,5vw,21px);}
+    .btn-cash .cash-amt.sz-xs{font-size:12px;}
+    .strategy-bar{gap:4px;margin-bottom:4px;}
+    .strat-btn{min-height:28px;padding:2px 3px;border-radius:8px;}
+    .strat-btn b{font-size:10px;}
+    .strat-btn small{font-size:7.5px;}
+    .btn-round{--rbtn:52px;}
+    .btn-round .btn-title{letter-spacing:1px;padding-left:1px;}
+    .locked-chip{bottom:4px;padding:2px 7px;font-size:9.5px;gap:3px;}
+    .locked-chip b{font-size:11.5px;}
+
+    .modal{padding:8px;}
+    .modal-card{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:10px 11px 11px;}
+    .modal-head{padding-bottom:6px;}
+    .modal-head h2{font-size:15px;}
+    .icon-btn{width:29px;height:29px;font-size:17px;}
+    .rules-list{gap:4px;margin-top:6px;}
+    .rules-list li{padding:5px 7px;font-size:10.5px;line-height:1.45;}
+    .cfg-row{grid-template-columns:28px repeat(4,minmax(0,1fr));gap:3px;}
+    .cfg-grid input{height:27px;font-size:10.5px;}
+    .cfg-head span{font-size:8px;}
+    .cfg-cell span{font-size:8px;}
+    .cfg-actions .admin-primary,.cfg-reset-btn{height:33px;font-size:11px;}
+    .rtp-main strong{font-size:18px;}
+  }
+
+  /* ===== landscape phones ===== */
+  @media (orientation:landscape) and (max-height:520px){
+    .topbar{flex-wrap:nowrap;gap:8px;padding:4px 10px;}
+    .brand{gap:6px;}
+    .brand-mark{width:27px;height:27px;}
+    .brand-text h1{font-size:16px;letter-spacing:1.5px;}
+    .brand-text p{display:none;}
+    .top-stats{order:0;flex:1 1 auto;margin-left:0;grid-template-columns:auto auto auto;gap:0 12px;}
+    .stat strong#topMult{font-size:13px;}
+    #topMult.sz-sm{font-size:11px;}
+    #topMult.sz-xs{font-size:9.5px;}
+    .stat span{font-size:7.5px;letter-spacing:.1px;}
+    .stat strong{font-size:13px;}
+    .stat strong#balanceText{font-size:13px;}
+    #balanceText.sz-sm{font-size:11px;}
+    #balanceText.sz-xs{font-size:9.5px;}
+    .top-actions{gap:5px;margin-left:0;}
+    .icon-help{width:28px;height:28px;font-size:15px;}
+    .sfx-btn,.admin-btn{height:28px;}
+    .sfx-btn{width:32px;}
+    .admin-btn{padding:0 7px;font-size:9px;}
+
+    .layout{padding:5px 8px 6px;gap:5px;}
+    .stage-card{padding:4px 8px;border-radius:14px;}
+    .core-top{display:none;}
+    .stage{width:100%;}
+    .cylinder-wrap{--size:min(52vh,250px);}
+
+    .dock{padding:5px 8px;border-radius:14px;}
+    .idle-panel{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"chips row";gap:4px 8px;}
+    .chip{height:26px;font-size:11.5px;border-radius:8px;}
+    .stake-chips{gap:4px;}
+    .stake-row{gap:5px;}
+    .stake-input{flex:1 1 auto;min-height:38px;padding:0 7px;border-radius:9px;}
+    .stake-input span{font-size:14px;}
+    .stake-input input{font-size:17px;}
+    .stake-step{flex:0 0 32px;min-height:38px;gap:2px;}
+    .step-btn{font-size:11px;border-radius:7px;}
+    .btn{border-radius:10px;}
+    .btn-start{min-height:38px;padding:3px 6px;gap:0;}
+    .btn-start .btn-title{font-size:16px;}
+    .btn small{font-size:8.5px;}
+    .play-actions{grid-template-columns:minmax(0,1fr) auto;gap:6px;}
+    .strategy-bar{gap:4px;margin-bottom:4px;}
+    .strat-btn{min-height:28px;padding:2px 4px;border-radius:8px;}
+    .strat-btn b{font-size:10px;}
+    .strat-btn small{font-size:7.5px;}
+    .btn-round{--rbtn:48px;}
+    .btn-round .btn-title{font-size:13px;letter-spacing:1px;padding-left:1px;}
+    .btn-round small{font-size:7px;}
+    .locked-chip{bottom:3px;padding:2px 7px;font-size:9px;gap:3px;}
+    .locked-chip b{font-size:11px;}
+    .btn-cash,.btn-shoot{min-height:44px;padding:4px 6px;gap:1px;}
+    .btn-shoot .btn-title{font-size:15.5px;letter-spacing:.2px;}
+    .btn-cash .cash-title{font-size:11px;gap:2px;letter-spacing:0;}
+    .btn-cash .cash-amt{font-size:clamp(18px,4.6vh,24px);}
+    .btn-cash .cash-amt.sz-md{font-size:clamp(16px,4vh,21px);}
+    .btn-cash .cash-amt.sz-sm{font-size:clamp(14px,3.6vh,18px);}
+    .btn-cash .cash-amt.sz-xs{font-size:12px;}
+
+    .modal{padding:8px;}
+    .modal-card{max-height:calc(100dvh - 16px);padding:10px 12px 12px;}
+    .modal-head{padding-bottom:6px;}
+    .modal-head h2{font-size:15px;}
+    .rules-list{gap:4px;margin-top:6px;}
+    .rules-list li{padding:5px 7px;font-size:10.5px;line-height:1.4;}
+    .recharge-grid{grid-template-columns:repeat(4,1fr);}
+    .rig-options{grid-template-columns:1fr 1fr;}
+    .cfg-row{grid-template-columns:30px repeat(4,minmax(0,1fr));}
+    .cfg-grid input{height:28px;}
+  }
+  @media (max-width:900px) and (orientation:portrait){
+    .toast{top:66px;max-width:94vw;padding:7px 13px;font-size:12px;}
+  }
+  @media (orientation:landscape) and (max-height:520px){
+    .toast{top:44px;max-width:80vw;padding:5px 12px;font-size:11px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+  }
+</style>
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<div id="dangerGlow" class="danger-glow" aria-hidden="true"></div>
+<div id="redFlash" class="red-flash" aria-hidden="true"></div>
+<div id="goldFlash" class="gold-flash" aria-hidden="true"></div>
+<div id="critFx" class="crit-fx" aria-hidden="true"><span id="critFxText">金弹 ×8</span><em id="critFxSub">隐藏暴击</em></div>
+<div id="streakFx" class="crit-fx streak-fx" aria-hidden="true"><span id="streakFxText">连空 5 枪</span><em id="streakFxSub">连空大奖</em></div>
+
+<div id="app" class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div class="brand-text">
+        <h1><em>绝命</em>弹巢</h1>
+        <p>DEAD CHAMBER · RTP 93%</p>
+      </div>
+    </div>
+
+    <div class="top-stats">
+      <div class="stat"><span>余额</span><strong id="balanceText" class="gold">¥0.00</strong></div>
+      <div class="stat"><span>子弹数</span><strong id="topBullets" class="cyan">1<span>/6</span></strong></div>
+      <div class="stat"><span>当前倍率</span><strong id="topMult" class="gold">×1.35</strong></div>
+    </div>
+
+    <div class="top-actions">
+      <button id="helpBtn" class="icon-help" type="button" title="玩法与规则" aria-label="玩法与规则">?</button>
+      <button id="soundBtn" class="sfx-btn" type="button" title="音效已开启" aria-label="音效开关" aria-pressed="true">SFX</button>
+      <button id="adminBtn" class="admin-btn" type="button">ADMIN</button>
+    </div>
+  </header>
+
+  <main id="layout" class="layout">
+    <div class="core-row">
+      <article class="card stage-card">
+        <div class="core-top">
+          <span id="rigBadge" class="rig-badge hidden">控盘中</span>
+        </div>
+
+        <div class="stage">
+          <div class="cylinder-wrap" id="cylinderWrap">
+            <svg id="pressureRing" class="pressure-ring" viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="pr-track" cx="50" cy="50" r="46.2"/>
+              <circle class="pr-seg" cx="50" cy="50" r="46.2" pathLength="360" stroke-dasharray="51 9" transform="rotate(-90 50 50)" style="--c:#00ffff"/>
+              <circle class="pr-seg" cx="50" cy="50" r="46.2" pathLength="360" stroke-dasharray="51 9" transform="rotate(-30 50 50)" style="--c:#2fe8ff"/>
+              <circle class="pr-seg" cx="50" cy="50" r="46.2" pathLength="360" stroke-dasharray="51 9" transform="rotate(30 50 50)" style="--c:#ffe600"/>
+              <circle class="pr-seg" cx="50" cy="50" r="46.2" pathLength="360" stroke-dasharray="51 9" transform="rotate(90 50 50)" style="--c:#ffa51f"/>
+              <circle class="pr-seg" cx="50" cy="50" r="46.2" pathLength="360" stroke-dasharray="51 9" transform="rotate(150 50 50)" style="--c:#ff5a1f"/>
+              <circle class="pr-seg" cx="50" cy="50" r="46.2" pathLength="360" stroke-dasharray="51 9" transform="rotate(210 50 50)" style="--c:#ff2b4a"/>
+            </svg>
+            <div class="firing-pin" aria-hidden="true"></div>
+            <div class="pointer" aria-hidden="true"></div>
+            <div class="cylinder" id="cylinder" role="group" aria-label="弹巢：点击槽位装填实弹"></div>
+            <div class="hub" id="hub" aria-hidden="true">
+              <span class="hub-cap" id="hubCap">首枪</span>
+              <b class="hub-mult" id="hubMult">×1.35</b>
+            </div>
+            <div class="sparks" id="sparks" aria-hidden="true"></div>
+            <div class="bang" id="bang" aria-hidden="true"><span>BANG!</span><em id="bangSub">走火！未锁利部分清零</em></div>
+          </div>
+        </div>
+        <div id="lockedChip" class="locked-chip hidden">已锁利 <b id="lockedAmt">¥0.00</b></div>
+      </article>
+
+    </div>
+
+    <section class="card dock" id="dock">
+      <div id="idlePanel" class="idle-panel">
+        <div class="stake-chips" id="stakeChips" role="group" aria-label="固定筹码">
+          <button class="chip" type="button" data-v="5">¥5</button>
+          <button class="chip" type="button" data-v="10">¥10</button>
+          <button class="chip" type="button" data-v="50">¥50</button>
+          <button class="chip" type="button" data-v="100">¥100</button>
+          <button class="chip" type="button" data-v="200">¥200</button>
+        </div>
+        <div class="stake-row">
+          <label class="stake-input" for="stakeInput">
+            <span>¥</span>
+            <input id="stakeInput" type="number" inputmode="numeric" min="5" max="200" step="1" value="10" autocomplete="off" aria-label="下注金额（5–200 的整数）">
+          </label>
+          <div class="stake-step" role="group" aria-label="上下箭头调整下注金额">
+            <button id="stakeUp" class="step-btn" type="button" aria-label="增加下注金额" title="增加">▲</button>
+            <button id="stakeDown" class="step-btn" type="button" aria-label="减少下注金额" title="减少">▼</button>
+          </div>
+          <button id="startBtn" class="btn btn-start" type="button">
+            <span class="btn-title">下注</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="playPanel" class="hidden">
+        <div id="strategyBar" class="strategy-bar hidden" role="group" aria-label="空枪后策略选择">
+          <button id="stratKeep" class="strat-btn" type="button"><b>继续当前弹数</b><small id="stratKeepSub">空膛 ×1.45 · 走火 35%</small></button>
+          <button id="stratAdd" class="strat-btn" type="button"><b>加装 1 颗弹</b><small id="stratAddSub">倍率跳档 ×2.04</small></button>
+          <button id="stratLock" class="strat-btn lock" type="button"><b>退弹锁利 50%</b><small id="stratLockSub">锁入 ¥0.00 · 剩 2 次</small></button>
+        </div>
+        <div class="play-actions">
+          <button id="cashoutBtn" class="btn btn-cash" type="button">
+            <span class="btn-title cash-title"><span id="cashLabel">提现全额</span> <b id="cashoutBtnAmount" class="cash-amt">¥0.00</b></span>
+            <small id="cashoutBtnSub">开第一枪后解锁</small>
+          </button>
+          <button id="shootBtn" class="btn-round" type="button" aria-label="开枪（长按自动连开）">
+            <span class="btn-title" id="shootBtnTitle">开枪</span>
+            <small id="shootBtnSub">长按连开</small>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="helpModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="modal-card help-card">
+    <div class="modal-head">
+      <div>
+        <h2 id="helpTitle">玩法与规则</h2>
+      </div>
+      <button id="helpClose" class="icon-btn" type="button" aria-label="关闭">×</button>
+    </div>
+    <ul class="rules-list">
+      <li>最低下注：<em>5</em></li>
+      <li>最高下注：<em>200</em></li>
+      <li>最高赔付：<em>2000×</em> 下注额</li>
+      <li>走火输本金（已锁利部分保留）；空膛可继续开枪、退弹锁利或随时提现；局内只能加弹，不能减弹</li>
+      <li>连空满 <em>2</em> 枪可退弹锁利 <em>50%</em>（每局最多 2 次）；连空 <em>5</em> 枪触发连空大奖</li>
+    </ul>
+  </div>
+</div>
+
+<div id="adminModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <span class="eyebrow red">ADMIN CONSOLE</span>
+        <h2 id="adminTitle">概率与倍率控制面板</h2>
+      </div>
+      <button id="adminClose" class="icon-btn" type="button" aria-label="关闭">×</button>
+    </div>
+
+    <div class="admin-section cfg-section">
+      <h3>GAME_CONFIG 参数 <span class="cfg-tag">实时生效</span></h3>
+      <div class="rtp-bar" id="rtpBar">
+        <div class="rtp-main"><span>估算 RTP</span><strong id="rtpOverall">--</strong><em id="rtpStatus">安全 92%–94%</em></div>
+        <div class="rtp-bonus" id="rtpBonus">连空奖励预算 --</div>
+        <div class="rtp-tiers" id="rtpTiers"></div>
+      </div>
+      <div class="cfg-grid">
+        <div class="cfg-row cfg-head"><span>实弹</span><span>走火率%</span><span>空膛率%</span><span>首枪倍率</span><span>续枪步进</span></div>
+        <div class="cfg-row"><b>1 颗</b><input id="cfgBust0" type="number" step="0.01" min="0.1" max="99.9" inputmode="decimal" aria-label="1颗走火率"><input id="cfgBlank0" class="ro" type="text" readonly tabindex="-1" aria-label="1颗空膛率"><input id="cfgFirst0" type="number" step="0.01" min="1.01" inputmode="decimal" aria-label="1颗首枪倍率"><input id="cfgStep0" type="number" step="0.01" min="1.01" inputmode="decimal" aria-label="1颗续枪步进"></div>
+        <div class="cfg-row"><b>2 颗</b><input id="cfgBust1" type="number" step="0.01" min="0.1" max="99.9" inputmode="decimal" aria-label="2颗走火率"><input id="cfgBlank1" class="ro" type="text" readonly tabindex="-1" aria-label="2颗空膛率"><input id="cfgFirst1" type="number" step="0.01" min="1.01" inputmode="decimal" aria-label="2颗首枪倍率"><input id="cfgStep1" type="number" step="0.01" min="1.01" inputmode="decimal" aria-label="2颗续枪步进"></div>
+        <div class="cfg-row"><b>3 颗</b><input id="cfgBust2" type="number" step="0.01" min="0.1" max="99.9" inputmode="decimal" aria-label="3颗走火率"><input id="cfgBlank2" class="ro" type="text" readonly tabindex="-1" aria-label="3颗空膛率"><input id="cfgFirst2" type="number" step="0.01" min="1.01" inputmode="decimal" aria-label="3颗首枪倍率"><input id="cfgStep2" type="number" step="0.01" min="1.01" inputmode="decimal" aria-label="3颗续枪步进"></div>
+        <div class="cfg-row"><b>4 颗</b><input id="cfgBust3" type="number" step="0.01" min="0.1" max="99.9" inputmode="decimal" aria-label="4颗走火率"><input id="cfgBlank3" class="ro" type="text" readonly tabindex="-1" aria-label="4颗空膛率"><input id="cfgFirst3" type="number" step="0.01" min="1.01" inputmode="decimal" aria-label="4颗首枪倍率"><input id="cfgStep3" type="number" step="0.01" min="1.01" inputmode="decimal" aria-label="4颗续枪步进"></div>
+        <div class="cfg-row"><b>5 颗</b><input id="cfgBust4" type="number" step="0.01" min="0.1" max="99.9" inputmode="decimal" aria-label="5颗走火率"><input id="cfgBlank4" class="ro" type="text" readonly tabindex="-1" aria-label="5颗空膛率"><input id="cfgFirst4" type="number" step="0.01" min="1.01" inputmode="decimal" aria-label="5颗首枪倍率"><input id="cfgStep4" type="number" step="0.01" min="1.01" inputmode="decimal" aria-label="5颗续枪步进"></div>
+      </div>
+      <div class="cfg-grid cfg-3">
+        <label class="cfg-cell"><span>金弹×8 概率%</span><input id="cfgGold" type="number" step="0.01" min="0" max="50" inputmode="decimal"></label>
+        <label class="cfg-cell"><span>金库×50 概率%</span><input id="cfgVault" type="number" step="0.01" min="0" max="50" inputmode="decimal"></label>
+        <label class="cfg-cell"><span>赔付封顶 ×</span><input id="cfgCap" type="number" step="10" min="1" inputmode="numeric"></label>
+      </div>
+      <div class="cfg-grid cfg-5">
+        <label class="cfg-cell"><span>1颗单注上限</span><input id="cfgLim0" type="number" step="10" min="1" inputmode="numeric"></label>
+        <label class="cfg-cell"><span>2颗单注上限</span><input id="cfgLim1" type="number" step="10" min="1" inputmode="numeric"></label>
+        <label class="cfg-cell"><span>3颗单注上限</span><input id="cfgLim2" type="number" step="10" min="1" inputmode="numeric"></label>
+        <label class="cfg-cell"><span>4颗单注上限</span><input id="cfgLim3" type="number" step="10" min="1" inputmode="numeric"></label>
+        <label class="cfg-cell"><span>5颗单注上限</span><input id="cfgLim4" type="number" step="10" min="1" inputmode="numeric"></label>
+      </div>
+      <div class="cfg-grid cfg-3">
+        <label class="cfg-cell"><span>锁利比例 %</span><input id="cfgLockRatio" type="number" step="1" min="10" max="95" inputmode="decimal"></label>
+        <label class="cfg-cell"><span>锁利起始枪数</span><input id="cfgLockMin" type="number" step="1" min="1" max="10" inputmode="numeric"></label>
+        <label class="cfg-cell"><span>每局锁利次数</span><input id="cfgLockMax" type="number" step="1" min="0" max="5" inputmode="numeric"></label>
+      </div>
+      <div class="cfg-grid cfg-4">
+        <label class="cfg-cell"><span>连空大奖枪数</span><input id="cfgStreakFrom" type="number" step="1" min="2" max="20" inputmode="numeric"></label>
+        <label class="cfg-cell"><span>大奖概率 %</span><input id="cfgStreakProb" type="number" step="1" min="0" max="100" inputmode="decimal"></label>
+        <label class="cfg-cell"><span>大奖加成 %</span><input id="cfgStreakMult" type="number" step="1" min="0" max="2000" inputmode="decimal"></label>
+        <label class="cfg-cell"><span>奖励预算 %≤2</span><input id="cfgStreakBudget" type="number" step="0.1" min="0" max="2" inputmode="decimal"></label>
+      </div>
+      <div class="cfg-actions">
+        <button id="cfgApply" class="admin-primary" type="button">应用</button>
+        <button id="cfgReset" class="cfg-reset-btn" type="button">恢复默认安全参数</button>
+      </div>
+      <p class="cfg-note">空膛率 = 100% − 走火率（自动计算）。RTP 按各档走火率 / 首枪 / 续枪 / 暴击 / 退弹锁利 / 连空大奖 / 封顶，估算最优策略（含提前提现与锁利组合）返还；低于 92% 或高于 94% 红色警告。连空奖励预算上限 2% RTP，超预算时应用会自动下调大奖概率。修改后点“应用”立即生效并写入 localStorage。</p>
+    </div>
+
+    <div class="admin-section rig-section">
+      <h3>后台控盘 <span class="hidden-tag">隐藏模式</span></h3>
+      <p class="admin-desc">仅影响下一枪结果，触发后自动恢复随机。控盘开启期间理论 RTP 失效，仅用于测试。</p>
+      <div class="rig-options">
+        <button id="rigBlankBtn" class="rig-btn" type="button" data-rig="blank">下一枪强制空膛</button>
+        <button id="rigBulletBtn" class="rig-btn" type="button" data-rig="bullet">下一枪强制走火</button>
+      </div>
+      <div class="rig-status">
+        当前状态：<strong id="adminRigStatus" class="ok">正常随机（按当前参数）</strong>
+        <button id="rigResetBtn" class="text-btn" type="button">恢复正常</button>
+      </div>
+    </div>
+
+    <div class="admin-section">
+      <h3>测试充值</h3>
+      <div class="admin-balance">当前余额 <strong id="adminBalance">¥0.00</strong></div>
+      <div class="recharge-grid">
+        <button class="admin-chip" type="button" data-recharge="1000">+1,000</button>
+        <button class="admin-chip" type="button" data-recharge="10000">+10,000</button>
+        <button class="admin-chip" type="button" data-recharge="100000">+100,000</button>
+        <button class="admin-chip" type="button" data-recharge="1000000">+1,000,000</button>
+      </div>
+      <div class="custom-recharge">
+        <input id="adminCustom" type="number" min="1" step="1" placeholder="自定义充值金额" autocomplete="off" aria-label="自定义充值金额">
+        <button id="adminCustomBtn" class="admin-primary" type="button">充值</button>
+      </div>
+      <button id="adminResetBalance" class="text-danger-btn" type="button">余额归零</button>
+    </div>
+
+    <div class="admin-section">
+      <h3>数据管理</h3>
+      <button id="adminWipe" class="danger-btn" type="button">清空全部数据（余额 / 记录 / 累计下注 / 恢复默认参数）</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================= constants & helpers ================= */
+  const CHAMBERS = 6;
+  const MAX_BULLETS = 5;
+  const SPIN_MS = 300;
+  const STORAGE_KEY = 'deadChamber_save_v1';
+  const MAX_RECORDS = 500;
+  const DEFAULT_LOADED = [true, false, false, false, false, false];
+  const MIN_STAKE = 5;
+  const MAX_STAKE = 200;
+  /* ================= GAME_CONFIG（后台可调，实时生效并持久化） =================
+     默认安全参数：连续空枪累乘 + 隐藏暴击（金弹 ×8 / 金库 ×50，每局最多 1 次、不叠加）
+                   + 退弹锁利（连空 ≥2 枪可锁 50% 入余额，每局最多 2 次，锁定部分不参与倍率、走火不收回）
+                   + 连空大奖（连空 5 枪触发：50% 概率未锁定部分 ×1.25，奖励预算 ≤2% RTP）
+     走火率按“含提前提现 / 退弹锁利 / 连空大奖 / 暴击 / 封顶”的最优策略 DP 反推：
+     各档长期 RTP：1 弹 92.996% · 2 弹 92.995% · 3 弹 92.992% · 4 弹 93.000% · 5 弹 92.992%
+     各档默认走火率：1 弹 35.226% · 2 弹 53.961% · 3 弹 70.763% · 4 弹 82.921% · 5 弹 92.558% */
+  const CONFIG_KEY = 'deadChamber_config_v1';
+  const TARGET_RTP = 0.93;
+  const RTP_SAFE_LOW = 0.92;
+  const RTP_SAFE_HIGH = 0.94;
+  const CRIT_GOLD_MULT = 8;
+  const CRIT_VAULT_MULT = 50;
+  const CFG_DEFAULT_FIRST = [1.35, 1.90, 3.00, 5.20, 12.00];
+  const CFG_DEFAULT_STEP = [1.45, 2.04, 3.23, 5.59, 12.90];
+  const CFG_DEFAULT_BUST = [0.35226, 0.53961, 0.70763, 0.82921, 0.92558];
+  const CFG_DEFAULT_GOLD_P = 0.0045;
+  const CFG_DEFAULT_VAULT_P = 0.0002;
+  const CFG_DEFAULT_CAP = 2000;
+  const CFG_DEFAULT_LIMITS = [200, 200, 200, 100, 50];
+  const CFG_DEFAULT_LOCK_RATIO = 0.5;
+  const CFG_DEFAULT_LOCK_MIN = 2;
+  const CFG_DEFAULT_LOCK_MAX = 2;
+  const CFG_DEFAULT_STREAK_FROM = 5;
+  const CFG_DEFAULT_STREAK_PROB = 0.5;
+  const CFG_DEFAULT_STREAK_MULT = 0.25;
+  const CFG_DEFAULT_STREAK_BUDGET = 0.02;
+  const STREAK_BUDGET_MAX = 0.02;
+
+  function cfgClamp(v, min, max, fb){
+    v = Number(v);
+    if(!Number.isFinite(v)) return fb;
+    return Math.min(max, Math.max(min, v));
+  }
+  function cfgRound(v, dp){
+    const k = Math.pow(10, dp);
+    return Math.round(v * k) / k;
+  }
+  function defaultConfig(){
+    return {
+      firstMult: CFG_DEFAULT_FIRST.slice(),
+      stepMult: CFG_DEFAULT_STEP.slice(),
+      bustRate: CFG_DEFAULT_BUST.slice(),
+      critGoldProb: CFG_DEFAULT_GOLD_P,
+      critVaultProb: CFG_DEFAULT_VAULT_P,
+      maxPayoutMult: CFG_DEFAULT_CAP,
+      stakeLimit: CFG_DEFAULT_LIMITS.slice(),
+      lockRatio: CFG_DEFAULT_LOCK_RATIO,
+      lockMinShots: CFG_DEFAULT_LOCK_MIN,
+      lockMaxCount: CFG_DEFAULT_LOCK_MAX,
+      streakFrom: CFG_DEFAULT_STREAK_FROM,
+      streakProb: CFG_DEFAULT_STREAK_PROB,
+      streakMult: CFG_DEFAULT_STREAK_MULT,
+      streakBudget: CFG_DEFAULT_STREAK_BUDGET
+    };
+  }
+  function sanitizeConfig(raw){
+    const d = defaultConfig();
+    if(!raw || typeof raw !== 'object') return d;
+    const out = {
+      firstMult: d.firstMult.slice(), stepMult: d.stepMult.slice(), bustRate: d.bustRate.slice(),
+      critGoldProb: d.critGoldProb, critVaultProb: d.critVaultProb, maxPayoutMult: d.maxPayoutMult, stakeLimit: d.stakeLimit.slice(),
+      lockRatio: d.lockRatio, lockMinShots: d.lockMinShots, lockMaxCount: d.lockMaxCount,
+      streakFrom: d.streakFrom, streakProb: d.streakProb, streakMult: d.streakMult, streakBudget: d.streakBudget
+    };
+    if(Array.isArray(raw.firstMult)) for(let i = 0; i < MAX_BULLETS; i++) out.firstMult[i] = cfgRound(cfgClamp(raw.firstMult[i], 1.01, 1000, d.firstMult[i]), 2);
+    if(Array.isArray(raw.stepMult)) for(let i = 0; i < MAX_BULLETS; i++) out.stepMult[i] = cfgRound(cfgClamp(raw.stepMult[i], 1.01, 1000, d.stepMult[i]), 2);
+    if(Array.isArray(raw.bustRate)) for(let i = 0; i < MAX_BULLETS; i++) out.bustRate[i] = cfgRound(cfgClamp(raw.bustRate[i], 0.001, 0.999, d.bustRate[i]), 5);
+    out.critGoldProb = cfgRound(cfgClamp(raw.critGoldProb, 0, 0.5, d.critGoldProb), 5);
+    out.critVaultProb = cfgRound(cfgClamp(raw.critVaultProb, 0, 0.5, d.critVaultProb), 5);
+    out.maxPayoutMult = Math.round(cfgClamp(raw.maxPayoutMult, 1, 1e7, d.maxPayoutMult));
+    if(Array.isArray(raw.stakeLimit)) for(let i = 0; i < MAX_BULLETS; i++) out.stakeLimit[i] = Math.round(cfgClamp(raw.stakeLimit[i], 1, 100000, d.stakeLimit[i]));
+    out.lockRatio = cfgRound(cfgClamp(raw.lockRatio, 0.1, 0.95, d.lockRatio), 2);
+    out.lockMinShots = Math.round(cfgClamp(raw.lockMinShots, 1, 10, d.lockMinShots));
+    out.lockMaxCount = Math.round(cfgClamp(raw.lockMaxCount, 0, 5, d.lockMaxCount));
+    out.streakFrom = Math.round(cfgClamp(raw.streakFrom, 2, 20, d.streakFrom));
+    out.streakProb = cfgRound(cfgClamp(raw.streakProb, 0, 1, d.streakProb), 4);
+    out.streakMult = cfgRound(cfgClamp(raw.streakMult, 0, 20, d.streakMult), 2);
+    out.streakBudget = cfgRound(cfgClamp(raw.streakBudget, 0, STREAK_BUDGET_MAX, d.streakBudget), 4);
+    return out;
+  }
+  function loadConfig(){
+    try{
+      const raw = localStorage.getItem(CONFIG_KEY);
+      if(!raw) return defaultConfig();
+      return sanitizeConfig(JSON.parse(raw));
+    }catch(e){ return defaultConfig(); }
+  }
+  function persistConfig(){
+    try{ localStorage.setItem(CONFIG_KEY, JSON.stringify(CONFIG)); }catch(e){}
+  }
+  let CONFIG = loadConfig();
+  /* 单档最优策略 RTP：状态 = 已空枪 k 枪 · 已锁利 L · 未锁定 A · 已锁次数 l · 暴击是否已用 c
+     可选动作：提现全额 / 继续开枪 / 退弹锁利（连空 ≥ lockMinShots 且 l < lockMaxCount）
+     结果含暴击（金弹 ×8 / 金库 ×50，每局最多 1 次）、连空大奖（未锁定部分 ×(1+streakMult)）、单局封顶 */
+  function calcTierLockRtp(cfg, idx){
+    const q = cfgClamp(1 - cfg.bustRate[idx], 0, 1, 0);
+    const first = Math.max(1.01, Number(cfg.firstMult[idx]) || 1.01);
+    const step = Math.max(1.01, Number(cfg.stepMult[idx]) || 1.01);
+    const cap = Math.max(1, Number(cfg.maxPayoutMult) || 1);
+    const pg = cfgClamp(cfg.critGoldProb, 0, 1, 0), pv = cfgClamp(cfg.critVaultProb, 0, 1, 0);
+    const pn = Math.max(0, 1 - pg - pv);
+    const ps = cfgClamp(cfg.streakProb, 0, 1, 0), sm = cfgClamp(cfg.streakMult, 0, 100, 0);
+    const sf = Math.max(2, Math.round(cfgClamp(cfg.streakFrom === undefined ? 5 : cfg.streakFrom, 2, 20, 5)));
+    const ratio = cfgClamp(cfg.lockRatio === undefined ? 0.5 : cfg.lockRatio, 0, 0.95, 0.5);
+    const lockMin = Math.round(cfgClamp(cfg.lockMinShots === undefined ? 2 : cfg.lockMinShots, 1, 10, 2));
+    const lockMax = Math.round(cfgClamp(cfg.lockMaxCount === undefined ? 2 : cfg.lockMaxCount, 0, 5, 2));
+    const bonusOn = ps > 0 && sm > 0;
+    let kc = 1, mm = first;
+    while(mm < cap && kc < 2000){ mm *= step; kc++; }
+    const K = Math.max(kc, sf);
+    const memo = new Map();
+    function G(k, L, A, l, c){
+      const key = (((k * 4 + l) * 2 + c) * 1e12) + (Math.round(L * 100) * 1e6 + Math.round(A * 100));
+      const hit = memo.get(key);
+      if(hit !== undefined) return hit;
+      let best = Math.min(cap, L + A);
+      if(lockMax > 0 && l < lockMax && k >= lockMin && A > 1e-9){
+        const amt = A * ratio;
+        if(amt > 1e-9){
+          const v = G(k, L + amt, A - amt, l + 1, c);
+          if(v > best) best = v;
+        }
+      }
+      if(k < K){
+        const mn = A * step, H = cap - L, atS = (k + 1 === sf) && bonusOn;
+        let cont;
+        if(c){
+          const a1 = mn < H ? mn : H;
+          if(atS) cont = q * (1 - ps) * G(k + 1, L, a1, l, 1) + q * ps * G(k + 1, L, Math.min(H, a1 * (1 + sm)), l, 1) + (1 - q) * L;
+          else cont = q * G(k + 1, L, a1, l, 1) + (1 - q) * L;
+        }else{
+          const f = (mult) => {
+            const base = Math.min(H, mn * mult);
+            return pn * G(k + 1, L, base, l, 0) + pg * G(k + 1, L, Math.min(H, base * CRIT_GOLD_MULT), l, 1) + pv * G(k + 1, L, Math.min(H, base * CRIT_VAULT_MULT), l, 1);
+          };
+          cont = (1 - q) * L + q * (atS ? ((1 - ps) * f(1) + ps * f(1 + sm)) : f(1));
+        }
+        if(cont > best) best = cont;
+      }
+      memo.set(key, best);
+      return best;
+    }
+    const f0 = (mult) => {
+      const base = Math.min(cap, first * mult);
+      return pn * G(1, 0, base, 0, 0) + pg * G(1, 0, Math.min(cap, base * CRIT_GOLD_MULT), 0, 1) + pv * G(1, 0, Math.min(cap, base * CRIT_VAULT_MULT), 0, 1);
+    };
+    return q * ((1 === sf && bonusOn) ? ((1 - ps) * f0(1) + ps * f0(1 + sm)) : f0(1));
+  }
+  /* 长链（步进很小、封顶很远）时的快速最优停手 DP：忽略锁利动作（锁利只会更保守） */
+  function calcTierFast(cfg, idx){
+    const q = cfgClamp(1 - cfg.bustRate[idx], 0, 1, 0);
+    const first = Math.max(1.01, Number(cfg.firstMult[idx]) || 1.01);
+    const step = Math.max(1.01, Number(cfg.stepMult[idx]) || 1.01);
+    const cap = Math.max(1, Number(cfg.maxPayoutMult) || 1);
+    const pg = cfgClamp(cfg.critGoldProb, 0, 1, 0), pv = cfgClamp(cfg.critVaultProb, 0, 1, 0);
+    const pn = Math.max(0, 1 - pg - pv);
+    const ps = cfgClamp(cfg.streakProb, 0, 1, 0), sm = cfgClamp(cfg.streakMult, 0, 100, 0);
+    const sf = Math.max(2, Math.round(cfgClamp(cfg.streakFrom === undefined ? 5 : cfg.streakFrom, 2, 20, 5)));
+    const bonusOn = ps > 0 && sm > 0;
+    let kc = 1, mm = first;
+    while(mm < cap && kc < 2000){ mm *= step; kc++; }
+    const K = Math.min(200, Math.max(kc, sf));
+    const memo = new Map();
+    function V(x, k, c){
+      if(x >= cap) return cap;
+      if(k >= K) return x;
+      const key = (k * 2 + (c ? 1 : 0)) * 1e9 + Math.round(x * 1e4);
+      const hit = memo.get(key);
+      if(hit !== undefined) return hit;
+      const nk = k + 1, atS = (nk === sf) && bonusOn;
+      const next = (mult) => {
+        const nx = Math.min(cap, x * step * mult);
+        if(c) return V(nx, nk, true);
+        return pn * V(nx, nk, false) + pg * V(Math.min(cap, nx * CRIT_GOLD_MULT), nk, true) + pv * V(Math.min(cap, nx * CRIT_VAULT_MULT), nk, true);
+      };
+      const cont = q * (atS ? ((1 - ps) * next(1) + ps * next(1 + sm)) : next(1));
+      const val = Math.max(x, cont);
+      memo.set(key, val);
+      return val;
+    }
+    const f0 = (mult) => {
+      const base = Math.min(cap, first * mult);
+      return pn * V(base, 1, false) + pg * V(Math.min(cap, base * CRIT_GOLD_MULT), 1, true) + pv * V(Math.min(cap, base * CRIT_VAULT_MULT), 1, true);
+    };
+    return q * ((1 === sf && bonusOn) ? ((1 - ps) * f0(1) + ps * f0(1 + sm)) : f0(1));
+  }
+  function calcTierRtp(cfg, idx){
+    const step = Math.max(1.01, Number(cfg.stepMult[idx]) || 1.01);
+    const first = Math.max(1.01, Number(cfg.firstMult[idx]) || 1.01);
+    const cap = Math.max(1, Number(cfg.maxPayoutMult) || 1);
+    let kc = 1, mm = first;
+    while(mm < cap && kc < 2000){ mm *= step; kc++; }
+    if(kc > 26) return calcTierFast(cfg, idx);
+    return calcTierLockRtp(cfg, idx);
+  }
+  function calcAllRtp(cfg){
+    const tiers = [], noBonus = [];
+    const cfgNo = Object.assign({}, cfg, {streakProb: 0});
+    for(let i = 0; i < MAX_BULLETS; i++){
+      tiers.push(calcTierRtp(cfg, i));
+      noBonus.push(calcTierRtp(cfgNo, i));
+    }
+    const avg = tiers.reduce((a, b) => a + b, 0) / tiers.length;
+    const bonus = tiers.map((v, i) => Math.max(0, v - noBonus[i]));
+    return {tiers: tiers, avg: avg, bonusTiers: bonus, bonusMax: Math.max.apply(null, bonus), bonusAvg: bonus.reduce((a, b) => a + b, 0) / bonus.length};
+  }
+  const STAKE_CHIPS = [5, 10, 50, 100, 200];
+  const STAKE_TIERS = [5, 10, 15, 20, 25, 50, 75, 100, 150, 200];
+  const DEFAULT_STAKE = 10;
+
+  const $ = (id) => document.getElementById(id);
+  const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  function money(n){
+    n = Number(n);
+    if(!Number.isFinite(n)) n = 0;
+    return '¥' + round2(n).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+  function moneyTop(n){
+    n = Number(n);
+    if(!Number.isFinite(n) || n < 0) n = 0;
+    if(n >= 1e12) return '¥' + (n / 1e12).toFixed(2) + '万亿';
+    if(n >= 1e8) return '¥' + (n / 1e8).toFixed(2) + '亿';
+    if(n >= 1e6) return '¥' + (n / 1e4).toFixed(1) + '万';
+    return money(n);
+  }
+  function moneyBig(n){
+    n = Number(n);
+    if(!Number.isFinite(n) || n < 0) n = 0;
+    if(n >= 1e12) return '¥' + (n / 1e12).toFixed(2) + '万亿';
+    if(n >= 1e8) return '¥' + (n / 1e8).toFixed(2) + '亿';
+    return money(n);
+  }
+  function fmt2(v){
+    v = Number(v);
+    if(!Number.isFinite(v)) v = 0;
+    let s = v.toFixed(2);
+    s = s.replace(/0+$/, '');
+    if(s.endsWith('.')) s += '0';
+    return s;
+  }
+  function fmtMult(m){
+    if(!Number.isFinite(m)) return '∞×';
+    return fmt2(m) + '×';
+  }
+  function clampB(b){
+    return Math.min(MAX_BULLETS, Math.max(1, Math.floor(Number(b) || 1)));
+  }
+  function firstFactor(b){ return CONFIG.firstMult[clampB(b) - 1]; }
+  function stepFactor(b){ return CONFIG.stepMult[clampB(b) - 1]; }
+  function factorFor(b, shots){ return shots === 0 ? firstFactor(b) : stepFactor(b); }
+  function bustRate(b){ return CONFIG.bustRate[clampB(b) - 1]; }
+  function blankRate(b){ return 1 - bustRate(b); }
+  function fmtHub(v){
+    v = Math.min(CONFIG.maxPayoutMult, Math.max(0, Number(v) || 0));
+    return '×' + fmt2(v);
+  }
+  function payoutOf(stake, mult){
+    return round2(Math.max(0, Number(stake) || 0) * Math.min(CONFIG.maxPayoutMult, Math.max(0, Number(mult) || 0)));
+  }
+  function bulletStakeLimit(b){
+    return CONFIG.stakeLimit[clampB(b) - 1];
+  }
+  function stakeCap(balance, b){
+    return bulletStakeLimit(typeof b === 'number' ? b : idleBullets());
+  }
+  function totalWinnings(r){
+    if(!r) return 0;
+    return payoutOf(r.stake, r.multiplier);
+  }
+  function activeWinnings(r){
+    if(!r) return 0;
+    return round2(Math.max(0, totalWinnings(r) - (Number(r.locked) || 0)));
+  }
+  function canLockNow(r){
+    return !!r && CONFIG.lockMaxCount > 0 && r.shots >= CONFIG.lockMinShots && (r.locks || 0) < CONFIG.lockMaxCount && activeWinnings(r) > 0.005;
+  }
+  function idleBullets(){
+    return save.idleLoaded.filter(Boolean).length;
+  }
+  function normalizeLoaded(arr){
+    if(!Array.isArray(arr) || arr.length !== CHAMBERS) return null;
+    if(!arr.every((v) => typeof v === 'boolean')) return null;
+    const c = arr.filter(Boolean).length;
+    if(c < 1 || c > MAX_BULLETS) return null;
+    return arr.slice();
+  }
+
+  /* ================= save / load ================= */
+  function defaultSave(){
+    return {balance:0, totalBet:0, records:[], rigMode:'normal', activeRound:null, muted:false, idleLoaded:DEFAULT_LOADED.slice()};
+  }
+  function validRound(r){
+    if(!r || typeof r !== 'object') return false;
+    if(!Number.isFinite(r.stake) || !Number.isInteger(r.stake) || r.stake < MIN_STAKE || r.stake > MAX_STAKE) return false;
+    if(!Number.isInteger(r.bullets) || r.bullets < 1 || r.bullets > MAX_BULLETS) return false;
+    if(r.stake > bulletStakeLimit(r.bullets)) return false;
+    if(!Number.isInteger(r.shots) || r.shots < 0) return false;
+    if(!Number.isFinite(r.multiplier) || r.multiplier < 1 || r.multiplier > CONFIG.maxPayoutMult) return false;
+    if(!Array.isArray(r.loaded) || r.loaded.length !== CHAMBERS) return false;
+    if(!r.loaded.every((v) => typeof v === 'boolean')) return false;
+    if(r.loaded.filter(Boolean).length !== r.bullets) return false;
+    if(r.locked !== undefined && (!Number.isFinite(r.locked) || r.locked < 0 || r.locked > CONFIG.maxPayoutMult * r.stake + 0.01)) return false;
+    if(r.locks !== undefined && (!Number.isInteger(r.locks) || r.locks < 0 || r.locks > 10)) return false;
+    return true;
+  }
+  function loadSave(){
+    const s = defaultSave();
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return s;
+      const data = JSON.parse(raw);
+      if(!data || typeof data !== 'object') return s;
+      if(Number.isFinite(data.balance) && data.balance >= 0) s.balance = round2(data.balance);
+      if(Number.isFinite(data.totalBet) && data.totalBet >= 0) s.totalBet = round2(data.totalBet);
+      s.muted = !!data.muted;
+      if(data.rigMode === 'normal' || data.rigMode === 'blank' || data.rigMode === 'bullet') s.rigMode = data.rigMode;
+      const idleLoaded = normalizeLoaded(data.idleLoaded);
+      if(idleLoaded) s.idleLoaded = idleLoaded;
+      if(Array.isArray(data.records)){
+        s.records = data.records.filter((r) => (
+          r && typeof r === 'object' &&
+          (r.result === 'cashout' || r.result === 'bust') &&
+          Number.isFinite(r.stake) && Number.isFinite(r.cashout) &&
+          Number.isFinite(r.profit) && Number.isFinite(r.ts)
+        )).slice(0, MAX_RECORDS).map((r) => ({
+          id: typeof r.id === 'string' ? r.id : String(r.ts),
+          ts: Number(r.ts), stake: round2(r.stake), cashout: round2(r.cashout), profit: round2(r.profit),
+          bullets: Number.isInteger(r.bullets) ? Math.min(MAX_BULLETS, Math.max(1, r.bullets)) : 1,
+          shots: Number.isInteger(r.shots) ? Math.max(0, r.shots) : 0,
+          multiplier: Number.isFinite(r.multiplier) ? Number(r.multiplier) : 1,
+          result: r.result
+        }));
+      }
+      if(validRound(data.activeRound)){
+        s.activeRound = {
+          stake: round2(data.activeRound.stake), bullets: data.activeRound.bullets,
+          multiplier: Number(data.activeRound.multiplier), shots: data.activeRound.shots,
+          loaded: data.activeRound.loaded.slice(), critUsed: !!data.activeRound.critUsed,
+          locked: Number.isFinite(data.activeRound.locked) ? round2(Math.max(0, data.activeRound.locked)) : 0,
+          locks: Number.isInteger(data.activeRound.locks) ? Math.min(10, Math.max(0, data.activeRound.locks)) : 0,
+          streakPaid: !!data.activeRound.streakPaid
+        };
+      }
+      return s;
+    }catch(e){ return s; }
+  }
+  function persist(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); }catch(e){}
+  }
+
+  let save = loadSave();
+  const runtime = {
+    spinning:false, busy:false, cashing:false, busting:false, rotation:0,
+    selectedStake:DEFAULT_STAKE, pendingOutcome:null, bustSnapshot:null,
+    spinTimer:null, bustTimer:null, cashTimer:null, bangTimer:null, critTimer:null, homeTimer:null, toastTimer:null, sparkToken:0,
+    auto:false, autoTimer:null, pressTimer:null, streakTimer:null, stratHidden:false, stratVisible:false, slowmo:false
+  };
+  let audioCtx = null;
+
+  /* ================= audio ================= */
+  function ensureAudio(){
+    if(save.muted) return null;
+    try{
+      if(!audioCtx){
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if(!AC) return null;
+        audioCtx = new AC();
+      }
+      if(audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }catch(e){ return null; }
+  }
+  function beep(freq, dur, type, vol, delay, endFreq){
+    const ctx = ensureAudio(); if(!ctx) return;
+    try{
+      const t0 = ctx.currentTime + (delay || 0);
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(Math.max(20, freq), t0);
+      if(endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t0 + dur);
+      const v = Math.max(0.0002, vol || 0.05);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(v, t0 + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t0); osc.stop(t0 + dur + 0.03);
+    }catch(e){}
+  }
+  function noiseBurst(dur, vol, delay, freq, type){
+    const ctx = ensureAudio(); if(!ctx) return;
+    try{
+      const t0 = ctx.currentTime + (delay || 0);
+      const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for(let i = 0; i < len; i++){
+        const env = Math.pow(1 - i / len, 2);
+        d[i] = (Math.random() * 2 - 1) * env;
+      }
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = type || 'lowpass';
+      filter.frequency.setValueAtTime(freq || 1200, t0);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(Math.max(0.0002, vol || 0.05), t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(filter); filter.connect(g); g.connect(ctx.destination);
+      src.start(t0); src.stop(t0 + dur + 0.02);
+    }catch(e){}
+  }
+  function playClick(){ beep(620, 0.03, 'square', 0.022); }
+  function playError(){ beep(160, 0.13, 'square', 0.045, 0, 110); }
+  function playSpin(){
+    for(let i = 0; i < 8; i++){
+      beep(760 + i * 95, 0.028, 'square', 0.02, i * 0.036);
+      noiseBurst(0.02, 0.03, i * 0.036, 2600, 'bandpass');
+    }
+  }
+  function playBlank(){
+    beep(880, 0.18, 'triangle', 0.11, 0, 1760);
+    beep(1320, 0.24, 'sine', 0.065, 0.05, 2100);
+    noiseBurst(0.14, 0.03, 0, 5200, 'highpass');
+  }
+  function playBang(){
+    noiseBurst(0.6, 0.42, 0, 900, 'lowpass');
+    noiseBurst(0.2, 0.18, 0, 3200, 'highpass');
+    beep(140, 0.45, 'sawtooth', 0.18, 0, 38);
+    beep(70, 0.55, 'sine', 0.26, 0, 28);
+  }
+  function playLoad(){
+    beep(190, 0.06, 'square', 0.055, 0, 110);
+    noiseBurst(0.045, 0.1, 0.005, 1800, 'bandpass');
+    beep(520, 0.07, 'triangle', 0.055, 0.07, 760);
+  }
+  function playCash(){
+    [660, 880, 1100, 1320].forEach((f, i) => beep(f, 0.22, 'triangle', 0.075, i * 0.075));
+    beep(1760, 0.3, 'sine', 0.045, 0.3);
+  }
+  function playCrit(vault){
+    const seq = vault ? [784, 988, 1175, 1568, 1976, 2637] : [880, 1175, 1480, 1976];
+    seq.forEach((f, i) => { beep(f, 0.16, 'triangle', 0.085, i * 0.062); beep(f * 2, 0.1, 'sine', 0.035, i * 0.062); });
+    noiseBurst(0.3, vault ? 0.09 : 0.06, 0, vault ? 5200 : 4200, 'highpass');
+    beep(vault ? 1568 : 1175, 0.42, 'sine', 0.06, seq.length * 0.062, vault ? 3136 : 2349);
+  }
+  function playLock(){
+    beep(1046, 0.1, 'triangle', 0.09);
+    beep(1568, 0.16, 'triangle', 0.08, 0.07);
+    noiseBurst(0.08, 0.05, 0, 4200, 'highpass');
+    beep(2093, 0.22, 'sine', 0.05, 0.14);
+  }
+  function playStreak(){
+    [523, 659, 784, 1046, 1318].forEach((f, i) => beep(f, 0.2, 'triangle', 0.085, i * 0.07));
+    beep(1568, 0.42, 'sine', 0.06, 0.38, 2093);
+    noiseBurst(0.35, 0.08, 0, 4800, 'highpass');
+  }
+
+  /* ================= rendering ================= */
+  function bounceClass(el, cls){
+    if(!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
+
+  function renderTop(){
+    const r = save.activeRound;
+    const bustView = (runtime.busting && runtime.bustSnapshot) ? runtime.bustSnapshot : null;
+    const b = r ? r.bullets : (bustView ? bustView.bullets : idleBullets());
+
+    $('topBullets').innerHTML = b + '<span>/' + CHAMBERS + '</span>';
+
+    let mult;
+    if(bustView) mult = 0;
+    else if(r) mult = r.shots === 0 ? firstFactor(r.bullets) : Math.min(CONFIG.maxPayoutMult, r.multiplier);
+    else mult = firstFactor(idleBullets());
+    const mEl = $('topMult');
+    const mTxt = fmtMult(mult);
+    mEl.textContent = mTxt;
+    mEl.classList.toggle('sz-sm', mTxt.length > 7);
+    mEl.classList.toggle('sz-xs', mTxt.length > 10);
+
+    const balEl = $('balanceText');
+    balEl.textContent = moneyTop(save.balance);
+    balEl.title = money(save.balance);
+    const len = balEl.textContent.length;
+    balEl.classList.toggle('sz-sm', len > 11);
+    balEl.classList.toggle('sz-xs', len > 15);
+  }
+
+  function autoAdjustStake(){
+    const cur = Number(runtime.selectedStake);
+    let next;
+    if(!Number.isFinite(cur) || !Number.isInteger(cur) || cur < MIN_STAKE || cur > MAX_STAKE){
+      next = DEFAULT_STAKE;
+    }else{
+      next = cur;
+    }
+    runtime.selectedStake = next;
+    if($('stakeInput')) $('stakeInput').value = String(next);
+  }
+
+  function clampStakeValue(val){
+    let v = Number(val);
+    if(val === '' || val === null || !Number.isFinite(v)) return DEFAULT_STAKE;
+    if(v < MIN_STAKE) return MIN_STAKE;
+    if(v > MAX_STAKE) return MAX_STAKE;
+    return Math.round(v);
+  }
+
+  function stepStake(dir){
+    if(save.activeRound || runtime.busy) return;
+    const cur = Number(runtime.selectedStake);
+    const base = (Number.isFinite(cur) && cur >= MIN_STAKE && cur <= MAX_STAKE) ? cur : DEFAULT_STAKE;
+    let next;
+    if(dir > 0){
+      const up = STAKE_TIERS.find((v) => v > base);
+      next = up === undefined ? MAX_STAKE : up;
+    }else{
+      const lower = STAKE_TIERS.filter((v) => v < base);
+      next = lower.length ? lower[lower.length - 1] : MIN_STAKE;
+    }
+    ensureAudio();
+    playClick();
+    runtime.selectedStake = next;
+    $('stakeInput').value = String(next);
+    renderIdleStake();
+  }
+
+  function renderIdleStake(){
+    const balance = save.balance;
+    const ib = idleBullets();
+    const cap = stakeCap(balance, ib);
+    const raw = Number(runtime.selectedStake);
+    const validNumber = Number.isFinite(raw) && Number.isInteger(raw) && raw >= MIN_STAKE && raw <= MAX_STAKE;
+    const stake = validNumber ? raw : 0;
+    const withinCap = validNumber && stake <= cap;
+    const affordable = withinCap && stake <= balance;
+
+    const input = $('stakeInput');
+    input.min = String(MIN_STAKE);
+    input.max = String(MAX_STAKE);
+
+    document.querySelectorAll('#stakeChips .chip').forEach((chip) => {
+      const v = Number(chip.dataset.v);
+      chip.classList.toggle('active', validNumber && v === stake);
+    });
+
+    const startBtn = $('startBtn');
+    startBtn.disabled = !!runtime.busy;
+    startBtn.classList.toggle('ready', affordable && !runtime.busy);
+  }
+
+  function renderControl(){
+    const r = save.activeRound;
+    const bustView = (runtime.busting && runtime.bustSnapshot) ? runtime.bustSnapshot : null;
+    const idle = $('idlePanel');
+    const play = $('playPanel');
+
+    if(!r && !bustView){
+      idle.classList.remove('hidden');
+      play.classList.add('hidden');
+      runtime.auto = false;
+      runtime.stratHidden = false;
+      renderIdleStake();
+      renderStrategy(null);
+      renderLocked(null);
+      renderPressure();
+      return;
+    }
+
+    idle.classList.add('hidden');
+    play.classList.remove('hidden');
+
+    const view = r || bustView;
+    const disabled = runtime.busy || runtime.spinning || runtime.cashing || runtime.busting;
+    const autoInterrupt = !!runtime.auto && !bustView && !runtime.cashing && !runtime.busting;
+    const locked = round2(Number(view.locked) || 0);
+    const total = (bustView || view.shots === 0) ? 0 : payoutOf(view.stake, view.multiplier);
+    const active = round2(Math.max(0, total - locked));
+
+    const cashoutBtn = $('cashoutBtn');
+    cashoutBtn.disabled = (disabled && !autoInterrupt) || view.shots === 0 || !!bustView;
+    cashoutBtn.classList.toggle('ready', !cashoutBtn.disabled);
+    const amtEl = $('cashoutBtnAmount');
+    const txt = moneyBig(total);
+    amtEl.textContent = txt;
+    const len = txt.length;
+    amtEl.className = 'cash-amt' + (len > 12 ? ' sz-xs' : len > 9 ? ' sz-sm' : len > 7 ? ' sz-md' : '');
+    $('cashLabel').textContent = '提现全额';
+    let sub;
+    if(bustView){
+      sub = locked > 0 ? ('已锁利 ' + moneyBig(locked) + ' 保留 · 未锁利清零') : ('本金 ' + money(view.stake) + ' 已损失');
+    }else if(runtime.cashing){
+      sub = '奖金入账中…';
+    }else if(view.shots === 0){
+      sub = '开第一枪后解锁';
+    }else if(locked > 0){
+      sub = '已锁利 ' + moneyBig(locked) + ' 已入余额 · 点击入账 ' + moneyBig(active);
+    }else{
+      sub = '落袋为安 · 实时到账';
+    }
+    $('cashoutBtnSub').textContent = sub;
+
+    const shootBtn = $('shootBtn');
+    shootBtn.disabled = autoInterrupt ? false : (disabled || !!bustView);
+    const autoOn = !!runtime.auto && !bustView;
+    shootBtn.classList.toggle('auto', autoOn);
+    $('shootBtnTitle').textContent = bustView ? '结束' : (autoOn ? '连开中' : '开枪');
+    $('shootBtnSub').textContent = bustView ? '本局结束' : (autoOn ? '点击停止' : '长按连开');
+
+    renderStrategy(bustView ? null : r);
+    renderLocked(view);
+    renderPressure();
+  }
+
+  function renderStrategy(r){
+    const bar = $('strategyBar');
+    if(!bar) return;
+    const show = !!r && r.shots >= 1 && !runtime.stratHidden && !runtime.busting && !runtime.cashing;
+    if(!show){
+      bar.classList.add('hidden');
+      runtime.stratVisible = false;
+      return;
+    }
+    const wasHidden = !runtime.stratVisible;
+    bar.classList.remove('hidden');
+    runtime.stratVisible = true;
+    if(wasHidden){
+      bar.classList.remove('pop');
+      void bar.offsetWidth;
+      bar.classList.add('pop');
+    }
+    const busy = runtime.busy || runtime.spinning || runtime.cashing || runtime.busting;
+    const b = r.bullets;
+    const nb = Math.min(MAX_BULLETS, b + 1);
+
+    const keep = $('stratKeep');
+    keep.disabled = busy;
+    $('stratKeepSub').textContent = '空膛 ×' + fmt2(factorFor(b, r.shots)) + ' · 走火 ' + Math.round(bustRate(b) * 100) + '%';
+
+    const add = $('stratAdd');
+    const canAdd = b < MAX_BULLETS && r.stake <= bulletStakeLimit(nb);
+    add.disabled = busy || !canAdd;
+    $('stratAddSub').textContent = b >= MAX_BULLETS
+      ? '已满 5 颗'
+      : (canAdd ? ('跳档 ×' + fmt2(stepFactor(nb)) + ' · 走火 ' + Math.round(bustRate(nb) * 100) + '%') : ('当前本金超 ' + nb + ' 颗限额'));
+
+    const lock = $('stratLock');
+    const maxL = CONFIG.lockMaxCount;
+    bar.classList.toggle('two', maxL <= 0);
+    lock.classList.toggle('hidden', maxL <= 0);
+    if(maxL > 0){
+      const pct = Math.round(CONFIG.lockRatio * 100);
+      lock.querySelector('b').textContent = '退弹锁利 ' + pct + '%';
+      const lockable = canLockNow(r);
+      lock.disabled = busy || !lockable;
+      lock.classList.toggle('ready', lockable && !busy);
+      const used = r.locks || 0;
+      let ls;
+      if(used >= maxL) ls = '本局锁利已用完（' + maxL + '/' + maxL + '）';
+      else if(r.shots < CONFIG.lockMinShots) ls = '连空满 ' + CONFIG.lockMinShots + ' 枪可锁';
+      else ls = '锁入 ' + moneyBig(round2(activeWinnings(r) * CONFIG.lockRatio)) + ' · 剩 ' + (maxL - used) + ' 次';
+      $('stratLockSub').textContent = ls;
+    }
+  }
+
+  function renderLocked(view){
+    const chip = $('lockedChip');
+    if(!chip) return;
+    const amt = view ? round2(Number(view.locked) || 0) : 0;
+    const show = amt > 0.004;
+    chip.classList.toggle('hidden', !show);
+    if(show) $('lockedAmt').textContent = moneyBig(amt);
+  }
+
+  function renderPressure(){
+    const r = save.activeRound;
+    const bustView = (runtime.busting && runtime.bustSnapshot) ? runtime.bustSnapshot : null;
+    const shots = bustView ? bustView.shots : (r ? r.shots : 0);
+    const segs = document.querySelectorAll('#pressureRing .pr-seg');
+    const lit = Math.min(segs.length, shots);
+    for(let i = 0; i < segs.length; i++) segs[i].classList.toggle('on', i < lit);
+    const wrap = $('cylinderWrap');
+    const danger = shots >= 3 && !runtime.busting;
+    const hot = shots >= 5 && !runtime.busting;
+    wrap.classList.toggle('danger', danger);
+    wrap.classList.toggle('hot', hot);
+    const glow = $('dangerGlow');
+    if(glow) glow.classList.toggle('active', hot);
+  }
+
+  function renderAdmin(){
+    $('adminBalance').textContent = money(save.balance);
+    const rig = save.rigMode;
+    $('rigBlankBtn').classList.toggle('active', rig === 'blank');
+    $('rigBulletBtn').classList.toggle('active', rig === 'bullet');
+    const st = $('adminRigStatus');
+    st.textContent = rig === 'normal'
+      ? '正常随机（按当前参数）'
+      : (rig === 'blank' ? '已锁定：下一枪强制空膛' : '已锁定：下一枪强制走火');
+    st.className = rig === 'normal' ? 'ok' : 'danger';
+    $('rigResetBtn').disabled = rig === 'normal';
+  }
+
+  /* ================= admin GAME_CONFIG panel ================= */
+  function fmtPct(p){
+    p = Number(p);
+    if(!Number.isFinite(p)) p = 0;
+    let s = p.toFixed(4).replace(/0+$/, '');
+    if(s.endsWith('.')) s = s.slice(0, -1);
+    return s;
+  }
+  function cfgVal(id, min, max, fb){
+    const el = $(id);
+    if(!el) return fb;
+    const raw = el.value;
+    if(raw === '' || raw === null) return fb;
+    const v = Number(raw);
+    if(!Number.isFinite(v)) return fb;
+    return Math.min(max, Math.max(min, v));
+  }
+  function readCfgForm(){
+    const bust = [], first = [], step = [], limits = [];
+    for(let i = 0; i < MAX_BULLETS; i++){
+      bust.push(cfgVal('cfgBust' + i, 0.1, 99.9, CONFIG.bustRate[i] * 100) / 100);
+      first.push(cfgVal('cfgFirst' + i, 1.01, 1000, CONFIG.firstMult[i]));
+      step.push(cfgVal('cfgStep' + i, 1.01, 1000, CONFIG.stepMult[i]));
+      limits.push(Math.round(cfgVal('cfgLim' + i, 1, 100000, CONFIG.stakeLimit[i])));
+    }
+    return sanitizeConfig({
+      firstMult: first, stepMult: step, bustRate: bust,
+      critGoldProb: cfgVal('cfgGold', 0, 50, CONFIG.critGoldProb * 100) / 100,
+      critVaultProb: cfgVal('cfgVault', 0, 50, CONFIG.critVaultProb * 100) / 100,
+      maxPayoutMult: Math.round(cfgVal('cfgCap', 1, 1e7, CONFIG.maxPayoutMult)),
+      stakeLimit: limits,
+      lockRatio: cfgVal('cfgLockRatio', 10, 95, CONFIG.lockRatio * 100) / 100,
+      lockMinShots: Math.round(cfgVal('cfgLockMin', 1, 10, CONFIG.lockMinShots)),
+      lockMaxCount: Math.round(cfgVal('cfgLockMax', 0, 5, CONFIG.lockMaxCount)),
+      streakFrom: Math.round(cfgVal('cfgStreakFrom', 2, 20, CONFIG.streakFrom)),
+      streakProb: cfgVal('cfgStreakProb', 0, 100, CONFIG.streakProb * 100) / 100,
+      streakMult: cfgVal('cfgStreakMult', 0, 2000, CONFIG.streakMult * 100) / 100,
+      streakBudget: cfgVal('cfgStreakBudget', 0, 2, CONFIG.streakBudget * 100) / 100
+    });
+  }
+  function updateRtpPreview(cfg){
+    const bar = $('rtpBar');
+    if(!bar) return null;
+    const r = calcAllRtp(cfg);
+    const low = r.avg < RTP_SAFE_LOW, high = r.avg > RTP_SAFE_HIGH, warn = low || high;
+    bar.classList.toggle('warn', warn);
+    $('rtpOverall').textContent = (r.avg * 100).toFixed(2) + '%';
+    const st = $('rtpStatus');
+    st.textContent = warn ? (low ? '⚠ 低于 92%' : '⚠ 高于 94%') : '安全 92%–94%';
+    $('rtpTiers').innerHTML = r.tiers.map((v, i) => {
+      const bad = v < RTP_SAFE_LOW || v > RTP_SAFE_HIGH;
+      return '<span' + (bad ? ' class="bad"' : '') + '>' + (i + 1) + '颗 ' + (v * 100).toFixed(2) + '%</span>';
+    }).join('');
+    const bonusEl = $('rtpBonus');
+    if(bonusEl){
+      const budget = Number(cfg.streakBudget) || 0;
+      const over = r.bonusMax > budget + 1e-9;
+      bonusEl.className = 'rtp-bonus' + (over ? ' bad' : '');
+      bonusEl.textContent = '连空奖励预算 ' + (r.bonusMax * 100).toFixed(2) + '% / 上限 ' + (budget * 100).toFixed(1) + '%' + (over ? ' ⚠ 超预算，应用时自动下调概率' : ' ✓ 安全');
+    }
+    return r;
+  }
+  function renderAdminConfig(){
+    if(!$('cfgBust0')) return;
+    for(let i = 0; i < MAX_BULLETS; i++){
+      $('cfgBust' + i).value = fmtPct(CONFIG.bustRate[i] * 100);
+      $('cfgBlank' + i).value = fmtPct((1 - CONFIG.bustRate[i]) * 100);
+      $('cfgFirst' + i).value = fmt2(CONFIG.firstMult[i]);
+      $('cfgStep' + i).value = fmt2(CONFIG.stepMult[i]);
+      $('cfgLim' + i).value = String(CONFIG.stakeLimit[i]);
+    }
+    $('cfgGold').value = fmtPct(CONFIG.critGoldProb * 100);
+    $('cfgVault').value = fmtPct(CONFIG.critVaultProb * 100);
+    $('cfgCap').value = String(CONFIG.maxPayoutMult);
+    $('cfgLockRatio').value = fmt2(CONFIG.lockRatio * 100);
+    $('cfgLockMin').value = String(CONFIG.lockMinShots);
+    $('cfgLockMax').value = String(CONFIG.lockMaxCount);
+    $('cfgStreakFrom').value = String(CONFIG.streakFrom);
+    $('cfgStreakProb').value = fmtPct(CONFIG.streakProb * 100);
+    $('cfgStreakMult').value = fmt2(CONFIG.streakMult * 100);
+    $('cfgStreakBudget').value = fmt2(CONFIG.streakBudget * 100);
+    updateRtpPreview(CONFIG);
+  }
+  function syncBlankFields(){
+    for(let i = 0; i < MAX_BULLETS; i++){
+      const el = $('cfgBust' + i);
+      const v = Number(el.value);
+      if(el.value !== '' && Number.isFinite(v)) $('cfgBlank' + i).value = fmtPct(100 - Math.min(99.9, Math.max(0.1, v)));
+    }
+  }
+  function applyAdminConfig(){
+    ensureAudio();
+    let cfg = readCfgForm();
+    let scaled = false;
+    const r0 = calcAllRtp(cfg);
+    if(r0.bonusMax > cfg.streakBudget + 1e-9 && r0.bonusMax > 0){
+      const k = Math.max(0, cfg.streakBudget / r0.bonusMax);
+      cfg = sanitizeConfig(Object.assign({}, cfg, {streakProb: cfgRound(cfg.streakProb * k * 0.999, 4)}));
+      scaled = true;
+    }
+    CONFIG = cfg;
+    persistConfig();
+    renderAdminConfig();
+    autoAdjustStake();
+    renderAll();
+    const r = calcAllRtp(CONFIG);
+    const warn = r.avg < RTP_SAFE_LOW || r.avg > RTP_SAFE_HIGH;
+    toast('参数已应用 · 估算 RTP ' + (r.avg * 100).toFixed(2) + '%' + (scaled ? '（连空奖励已按预算下调）' : '') + (warn ? '（超出 92%–94%）' : ''), warn ? 'danger' : 'gold');
+  }
+  function resetAdminConfig(){
+    ensureAudio();
+    CONFIG = defaultConfig();
+    persistConfig();
+    renderAdminConfig();
+    autoAdjustStake();
+    renderAll();
+    const r = calcAllRtp(CONFIG);
+    toast('已恢复默认安全参数 · 估算 RTP ' + (r.avg * 100).toFixed(2) + '%', 'gold');
+  }
+
+  function renderRigBadge(){
+    const rig = save.rigMode;
+    const badge = $('rigBadge');
+    badge.classList.toggle('hidden', rig === 'normal');
+    badge.textContent = rig === 'blank' ? '控盘中 · 下一枪空膛' : (rig === 'bullet' ? '控盘中 · 下一枪走火' : '');
+    $('adminBtn').classList.toggle('rigging', rig !== 'normal');
+  }
+
+  function renderSoundBtn(){
+    const btn = $('soundBtn');
+    btn.classList.toggle('muted', !!save.muted);
+    btn.title = save.muted ? '音效已关闭（点击开启）' : '音效已开启（点击静音）';
+    btn.setAttribute('aria-pressed', String(!save.muted));
+  }
+
+  function updateCylinderInteractive(){
+    const cyl = $('cylinder');
+    if(!cyl) return;
+    const canAct = !runtime.busy && !runtime.spinning && !runtime.cashing && !runtime.busting;
+    cyl.classList.toggle('pickable', canAct);
+    cyl.classList.toggle('in-round', !!save.activeRound);
+  }
+
+  function hubState(){
+    if(runtime.busting && runtime.bustSnapshot) return {text: '×0.0', cap: '走火', cls: 'bust'};
+    const r = save.activeRound;
+    if(!r){
+      const v = firstFactor(idleBullets());
+      return {text: fmtHub(v), cap: '首枪', cls: v >= 10 ? 'hot' : ''};
+    }
+    if(r.shots === 0){
+      const v = firstFactor(r.bullets);
+      return {text: fmtHub(v), cap: '首枪', cls: v >= 10 ? 'hot' : ''};
+    }
+    const v = Math.min(CONFIG.maxPayoutMult, r.multiplier);
+    const cls = ((r.critUsed ? 'reached ' : '') + (v >= 10 ? 'hot' : '')).trim();
+    return {text: fmtHub(v), cap: r.critUsed ? '暴击累计' : '累计', cls: cls};
+  }
+
+  function renderHub(){
+    const hub = $('hub');
+    if(!hub) return;
+    const st = hubState();
+    hub.className = 'hub' + (st.cls ? ' ' + st.cls : '');
+    $('hubCap').textContent = st.cap;
+    const el = $('hubMult');
+    el.textContent = st.text;
+    const len = st.text.length;
+    const fs = len <= 5 ? 0.086 : len === 6 ? 0.074 : len === 7 ? 0.064 : len === 8 ? 0.056 : 0.048;
+    el.style.setProperty('--fs', String(fs));
+  }
+
+  function renderChambers(inserting){
+    const cyl = $('cylinder');
+    const r = save.activeRound;
+    const loaded = r ? r.loaded : save.idleLoaded;
+    let html = '';
+    for(let i = 0; i < CHAMBERS; i++){
+      const cls = 'chamber' + (loaded[i] ? ' loaded' : '') + (i === inserting ? ' inserting' : '');
+      html += '<div class="' + cls + '" data-i="' + i + '" style="--a:' + (i * 60) + 'deg"><span class="chamber-core"></span></div>';
+    }
+    cyl.innerHTML = html;
+    renderHub();
+    updateCylinderInteractive();
+  }
+
+  function renderAll(){
+    renderTop();
+    renderControl();
+    renderHub();
+    renderAdmin();
+    renderRigBadge();
+    renderPressure();
+    updateCylinderInteractive();
+  }
+
+  /* ================= visual effects ================= */
+  function toast(msg, type){
+    const el = $('toast');
+    el.textContent = msg;
+    el.className = 'toast show' + (type === 'gold' ? ' gold' : type === 'danger' ? ' danger' : '');
+    clearTimeout(runtime.toastTimer);
+    runtime.toastTimer = setTimeout(() => { el.classList.remove('show'); }, 2000);
+  }
+
+  function pulseBalance(){ bounceClass($('balanceText'), 'bump'); }
+
+  function addFloatText(text, cls){
+    const wrap = $('cylinderWrap');
+    const el = document.createElement('div');
+    el.className = 'float-text ' + (cls || 'gold');
+    el.textContent = text;
+    wrap.appendChild(el);
+    setTimeout(() => { if(el.parentNode) el.parentNode.removeChild(el); }, 1050);
+  }
+
+  function spawnSparks(){
+    const layer = $('sparks');
+    const token = ++runtime.sparkToken;
+    layer.innerHTML = '';
+    const shock = document.createElement('span');
+    shock.className = 'shockwave';
+    layer.appendChild(shock);
+    const colors = ['#ffd700', '#fff3b0', '#ffb300', '#ffffff'];
+    for(let i = 0; i < 24; i++){
+      const s = document.createElement('span');
+      s.className = 'spark';
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 48 + Math.random() * 104;
+      s.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+      s.style.setProperty('--dy', (Math.sin(ang) * dist - 10).toFixed(1) + 'px');
+      s.style.setProperty('--c', colors[i % colors.length]);
+      const sz = 3 + Math.random() * 5;
+      s.style.width = sz.toFixed(1) + 'px';
+      s.style.height = sz.toFixed(1) + 'px';
+      s.style.animationDelay = (Math.random() * 0.05).toFixed(3) + 's';
+      layer.appendChild(s);
+    }
+    setTimeout(() => { if(runtime.sparkToken === token) layer.innerHTML = ''; }, 820);
+  }
+
+  function triggerBangFx(locked){
+    const flash = $('redFlash');
+    const bang = $('bang');
+    const layout = $('layout');
+    const sub = $('bangSub');
+    if(sub) sub.textContent = locked > 0 ? ('未锁利清零 · 已锁利 ' + moneyBig(locked) + ' 保留') : '走火！未锁利部分清零';
+    flash.classList.remove('active');
+    bang.classList.remove('show');
+    layout.classList.remove('shake');
+    void flash.offsetWidth; void bang.offsetWidth; void layout.offsetWidth;
+    flash.classList.add('active');
+    bang.classList.add('show');
+    layout.classList.add('shake');
+    clearTimeout(runtime.bangTimer);
+    runtime.bangTimer = setTimeout(() => {
+      flash.classList.remove('active');
+      bang.classList.remove('show');
+      layout.classList.remove('shake');
+    }, 960);
+  }
+
+  function triggerStreakFx(win, amt){
+    const flash = $('goldFlash');
+    const fx = $('streakFx');
+    const layout = $('layout');
+    if(!fx) return;
+    $('streakFxText').textContent = win ? ('连空 ' + CONFIG.streakFrom + ' 枪 · 大奖 ×' + fmt2(1 + CONFIG.streakMult)) : ('连空 ' + CONFIG.streakFrom + ' 枪！');
+    $('streakFxSub').textContent = win ? ('未锁定奖金 +' + moneyBig(amt)) : '极限连空 · 危险升级';
+    flash.classList.remove('active');
+    fx.classList.remove('show');
+    layout.classList.remove('shake-gold');
+    void flash.offsetWidth; void fx.offsetWidth; void layout.offsetWidth;
+    flash.classList.add('active');
+    fx.classList.add('show');
+    layout.classList.add('shake-gold');
+    clearTimeout(runtime.streakTimer);
+    runtime.streakTimer = setTimeout(() => {
+      flash.classList.remove('active');
+      fx.classList.remove('show');
+      layout.classList.remove('shake-gold');
+    }, 1380);
+  }
+
+  function spawnEmbers(){
+    const layer = $('sparks');
+    if(!layer) return;
+    const colors = ['#ff5a1f', '#ff2b4a', '#ffb300', '#ffd700'];
+    for(let i = 0; i < 10; i++){
+      const s = document.createElement('span');
+      s.className = 'spark ember';
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 40 + Math.random() * 84;
+      s.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+      s.style.setProperty('--dy', (Math.sin(ang) * dist - 8).toFixed(1) + 'px');
+      s.style.setProperty('--c', colors[i % colors.length]);
+      const sz = 2 + Math.random() * 3;
+      s.style.width = sz.toFixed(1) + 'px';
+      s.style.height = sz.toFixed(1) + 'px';
+      s.style.animationDelay = (Math.random() * 0.08).toFixed(3) + 's';
+      layer.appendChild(s);
+    }
+  }
+
+  function triggerCritFx(kind){
+    const vault = kind === CRIT_VAULT_MULT;
+    const flash = $('goldFlash');
+    const fx = $('critFx');
+    const layout = $('layout');
+    $('critFxText').textContent = vault ? '金库 ×50' : '金弹 ×8';
+    $('critFxSub').textContent = vault ? '隐藏暴击 · 累计倍率 ×50' : '隐藏暴击 · 累计倍率 ×8';
+    flash.classList.remove('active');
+    fx.classList.remove('show', 'vault');
+    layout.classList.remove('shake-gold');
+    void flash.offsetWidth; void fx.offsetWidth; void layout.offsetWidth;
+    if(vault) fx.classList.add('vault');
+    flash.classList.add('active');
+    fx.classList.add('show');
+    layout.classList.add('shake-gold');
+    clearTimeout(runtime.critTimer);
+    runtime.critTimer = setTimeout(() => {
+      flash.classList.remove('active');
+      fx.classList.remove('show', 'vault');
+      layout.classList.remove('shake-gold');
+    }, 1280);
+  }
+
+  function homeAngleOf(rot){
+    return Math.ceil((rot - 0.01) / 360) * 360;
+  }
+  function resetCylinderTransform(){
+    const cyl = $('cylinder');
+    const home = homeAngleOf(runtime.rotation);
+    runtime.rotation = home;
+    cyl.classList.remove('spinning');
+    cyl.style.transform = 'rotate(' + home + 'deg)';
+  }
+  function resetCylinderIdle(){
+    resetCylinderTransform();
+    renderChambers();
+  }
+
+  /* ================= game actions ================= */
+  function handleChamberClick(idx){
+    if(runtime.busy || runtime.spinning || runtime.cashing || runtime.busting) return;
+    if(!Number.isInteger(idx) || idx < 0 || idx >= CHAMBERS) return;
+    if(save.activeRound) addBulletAt(idx);
+    else toggleIdleChamber(idx);
+  }
+
+  function toggleIdleChamber(idx){
+    if(save.activeRound || runtime.busy || runtime.spinning || runtime.cashing || runtime.busting) return;
+    if(!Number.isInteger(idx) || idx < 0 || idx >= CHAMBERS) return;
+    ensureAudio();
+    const arr = save.idleLoaded;
+    const count = arr.filter(Boolean).length;
+    if(arr[idx]){
+      if(count <= 1){ toast('至少保留 1 颗实弹', 'info'); playError(); return; }
+      arr[idx] = false;
+      persist();
+      renderChambers();
+      playClick();
+      addFloatText('卸下 1 颗 · 共 ' + (count - 1) + ' 颗', 'red');
+    }else{
+      if(count >= MAX_BULLETS){ toast('最多装填 5 颗实弹', 'info'); playError(); return; }
+      arr[idx] = true;
+      persist();
+      renderChambers(idx);
+      playLoad();
+      addFloatText('装填 +1 · 共 ' + (count + 1) + ' 颗', 'red');
+    }
+    autoAdjustStake();
+    renderAll();
+    bounceClass($('hubMult'), 'pop-gold');
+  }
+
+  function startRound(){
+    if(runtime.busy || runtime.spinning || runtime.cashing || runtime.busting) return;
+    if(save.activeRound) return;
+    ensureAudio();
+
+    const loaded = normalizeLoaded(save.idleLoaded) || DEFAULT_LOADED.slice();
+    const b = loaded.filter(Boolean).length;
+    const raw = Number(runtime.selectedStake);
+    const stake = raw;
+    const lim = bulletStakeLimit(b);
+    const cap = stakeCap(save.balance, b);
+    const shake = () => {
+      const wrap = document.querySelector('.stake-input');
+      if(!wrap) return;
+      wrap.classList.remove('shake-x'); void wrap.offsetWidth; wrap.classList.add('shake-x');
+    };
+    if(!Number.isFinite(raw) || !Number.isInteger(raw) || raw < MIN_STAKE || raw > MAX_STAKE){
+      toast('请输入 5–200 之间的整数下注金额', 'danger');
+      playError(); shake();
+      return;
+    }
+    if(save.balance <= 0){
+      toast('余额不足，请先点击右上角 ADMIN 充值', 'danger');
+      playError();
+      const ab = $('adminBtn');
+      ab.classList.remove('attn'); void ab.offsetWidth; ab.classList.add('attn');
+      return;
+    }
+    if(stake > save.balance){
+      toast('余额不足，还差 ' + money(stake - save.balance), 'danger');
+      playError();
+      const ab = $('adminBtn');
+      ab.classList.remove('attn'); void ab.offsetWidth; ab.classList.add('attn');
+      return;
+    }
+    if(stake > cap){
+      toast(b + ' 颗实弹单注上限 ' + money(lim), 'danger');
+      playError(); shake();
+      return;
+    }
+
+    save.balance = round2(save.balance - stake);
+    save.totalBet = round2(save.totalBet + stake);
+    save.activeRound = {stake: stake, bullets: b, multiplier: 1, shots: 0, loaded: loaded, critUsed: false, locked: 0, locks: 0, streakPaid: false};
+    runtime.auto = false;
+    clearTimeout(runtime.autoTimer);
+    runtime.stratHidden = false;
+    runtime.stratVisible = false;
+    renderChambers();
+    persist();
+    renderAll();
+    playLoad();
+    pulseBalance();
+  }
+
+  function addBulletAt(idx){
+    const r = save.activeRound;
+    if(!r || runtime.busy || runtime.spinning || runtime.cashing || runtime.busting) return;
+    runtime.auto = false;
+    clearTimeout(runtime.autoTimer);
+    ensureAudio();
+    if(r.loaded[idx]){
+      toast('局内只能加弹，不能减弹', 'info');
+      playError();
+      return;
+    }
+    if(r.bullets >= MAX_BULLETS){
+      toast('最多装填 5 颗实弹', 'info');
+      playError();
+      return;
+    }
+    const nb = r.bullets + 1;
+    const lim = bulletStakeLimit(nb);
+    if(r.stake > lim){
+      toast(nb + ' 颗实弹单注上限 ' + money(lim) + '，当前本金 ' + money(r.stake) + ' 无法加弹', 'danger');
+      playError();
+      return;
+    }
+    r.loaded[idx] = true;
+    r.bullets = nb;
+    runtime.stratHidden = true;
+    persist();
+    renderChambers(idx);
+    renderAll();
+    playLoad();
+    addFloatText('装填 +1 · 共 ' + nb + ' 颗 · 走火率 ' + Math.round(bustRate(nb) * 100) + '%', 'red');
+    bounceClass($('hubMult'), 'pop-gold');
+  }
+
+  function scheduleAuto(){
+    clearTimeout(runtime.autoTimer);
+    if(!runtime.auto) return;
+    runtime.autoTimer = setTimeout(() => {
+      if(!runtime.auto) return;
+      const r = save.activeRound;
+      if(!r || runtime.busting || runtime.cashing){
+        runtime.auto = false;
+        renderControl();
+        return;
+      }
+      if(runtime.busy || runtime.spinning){ scheduleAuto(); return; }
+      shoot();
+    }, 460);
+  }
+
+  function doLock(){
+    const r = save.activeRound;
+    if(!r || runtime.busy || runtime.spinning || runtime.cashing || runtime.busting) return false;
+    if(CONFIG.lockMaxCount <= 0){ toast('当前未开启退弹锁利', 'info'); playError(); return false; }
+    if((r.locks || 0) >= CONFIG.lockMaxCount){ toast('本局锁利次数已用完（' + CONFIG.lockMaxCount + ' 次）', 'info'); playError(); return false; }
+    if(r.shots < CONFIG.lockMinShots){ toast('连空满 ' + CONFIG.lockMinShots + ' 枪后才可退弹锁利', 'info'); playError(); return false; }
+    ensureAudio();
+    const active = activeWinnings(r);
+    const amt = round2(active * CONFIG.lockRatio);
+    if(!(amt > 0)){ playError(); return false; }
+    r.locked = round2((r.locked || 0) + amt);
+    r.locks = (r.locks || 0) + 1;
+    save.balance = round2(save.balance + amt);
+    runtime.auto = false;
+    clearTimeout(runtime.autoTimer);
+    runtime.stratHidden = true;
+    persist();
+    playLock();
+    pulseBalance();
+    addFloatText('退弹锁利 +' + money(amt), 'gold');
+    bounceClass($('lockedChip'), 'bump');
+    renderAll();
+    toast('已锁利 ' + money(amt) + ' 入余额 · 剩余 ' + moneyBig(activeWinnings(r)) + ' 继续搏', 'gold');
+    return true;
+  }
+
+  function onStratKeep(){
+    const r = save.activeRound;
+    if(!r) return;
+    ensureAudio();
+    playClick();
+    runtime.auto = false;
+    clearTimeout(runtime.autoTimer);
+    runtime.stratHidden = true;
+    renderControl();
+  }
+  function onStratAdd(){
+    const r = save.activeRound;
+    if(!r || runtime.busy || runtime.spinning || runtime.cashing || runtime.busting) return;
+    const idx = r.loaded.findIndex((v) => !v);
+    if(idx < 0 || r.bullets >= MAX_BULLETS){ toast('最多装填 5 颗实弹', 'info'); playError(); return; }
+    addBulletAt(idx);
+  }
+  function onStratLock(){
+    const r = save.activeRound;
+    if(!r || runtime.busy || runtime.spinning || runtime.cashing || runtime.busting) return;
+    runtime.auto = false;
+    clearTimeout(runtime.autoTimer);
+    doLock();
+  }
+
+  function shoot(){
+    const r = save.activeRound;
+    if(!r || runtime.busy || runtime.spinning || runtime.cashing || runtime.busting) return;
+    ensureAudio();
+
+    runtime.busy = true;
+    runtime.spinning = true;
+    clearTimeout(runtime.homeTimer);
+
+    const rig = save.rigMode;
+    const loadedIdx = [];
+    const emptyIdx = [];
+    r.loaded.forEach((v, i) => { (v ? loadedIdx : emptyIdx).push(i); });
+    let target;
+    let outcome;
+    if(rig === 'blank' && emptyIdx.length){
+      target = pick(emptyIdx);
+      outcome = 'blank';
+    }else if(rig === 'bullet' && loadedIdx.length){
+      target = pick(loadedIdx);
+      outcome = 'bullet';
+    }else{
+      const p = bustRate(r.bullets);
+      if(Math.random() < p && loadedIdx.length){
+        outcome = 'bullet';
+        target = pick(loadedIdx);
+      }else if(emptyIdx.length){
+        outcome = 'blank';
+        target = pick(emptyIdx);
+      }else{
+        outcome = 'bullet';
+        target = pick(loadedIdx);
+      }
+    }
+    if(rig !== 'normal') save.rigMode = 'normal';
+    runtime.pendingOutcome = {outcome: outcome, target: target};
+    const willStreak = outcome === 'blank' && !r.streakPaid && (r.shots + 1 === CONFIG.streakFrom);
+    runtime.slowmo = willStreak;
+    persist();
+
+    renderRigBadge();
+    renderAdmin();
+
+    const cyl = $('cylinder');
+    const base = ((-target * 60) % 360 + 360) % 360;
+    let nextRot = base;
+    while(nextRot < runtime.rotation + 720) nextRot += 360;
+    runtime.rotation = nextRot;
+    cyl.classList.add('spinning');
+    cyl.classList.toggle('slow-spin', willStreak);
+    $('layout').classList.toggle('slowmo', willStreak);
+    cyl.style.transform = 'rotate(' + nextRot + 'deg)';
+
+    renderAll();
+    playSpin();
+
+    clearTimeout(runtime.spinTimer);
+    runtime.spinTimer = setTimeout(resolveShot, willStreak ? SPIN_MS + 430 : SPIN_MS);
+  }
+
+  function resolveShot(){
+    const p = runtime.pendingOutcome;
+    runtime.pendingOutcome = null;
+    runtime.spinning = false;
+
+    const cyl = $('cylinder');
+    cyl.classList.remove('spinning', 'slow-spin');
+    $('layout').classList.remove('slowmo');
+    runtime.slowmo = false;
+
+    const r = save.activeRound;
+    if(!p || !r){
+      runtime.busy = false;
+      renderAll();
+      return;
+    }
+
+    const targetEl = cyl.querySelector('.chamber[data-i="' + p.target + '"]');
+
+    if(p.outcome === 'blank'){
+      const factor = factorFor(r.bullets, r.shots);
+      let crit = 0;
+      if(!r.critUsed){
+        const u = Math.random();
+        if(u < CONFIG.critVaultProb) crit = CRIT_VAULT_MULT;
+        else if(u < CONFIG.critVaultProb + CONFIG.critGoldProb) crit = CRIT_GOLD_MULT;
+      }
+      const locked = round2(Number(r.locked) || 0);
+      let active = round2(Math.max(0, payoutOf(r.stake, r.multiplier) - locked));
+      active = round2(active * factor);
+      if(crit) active = round2(active * crit);
+      let hitStreak = false, streakWin = false, streakAmt = 0;
+      if(!r.streakPaid && r.shots + 1 === CONFIG.streakFrom){
+        hitStreak = true;
+        r.streakPaid = true;
+        if(CONFIG.streakMult > 0 && Math.random() < CONFIG.streakProb){
+          const before = active;
+          active = round2(active * (1 + CONFIG.streakMult));
+          streakAmt = round2(active - before);
+          streakWin = streakAmt > 0;
+        }
+      }
+      const capTotal = round2(CONFIG.maxPayoutMult * r.stake);
+      const total = Math.min(capTotal, round2(locked + active));
+      r.multiplier = Math.min(CONFIG.maxPayoutMult, total / r.stake);
+      if(crit) r.critUsed = true;
+      r.shots += 1;
+      runtime.stratHidden = false;
+      persist();
+
+      if(targetEl) targetEl.classList.add('blank-hit');
+      runtime.busy = false;
+
+      spawnSparks();
+      if(crit){
+        addFloatText(crit === CRIT_VAULT_MULT ? '金库 ×50' : '金弹 ×8', 'crit');
+        triggerCritFx(crit);
+        playBlank();
+        playCrit(crit === CRIT_VAULT_MULT);
+      }else if(hitStreak && streakWin){
+        addFloatText('连空 ' + CONFIG.streakFrom + ' 枪 · 大奖 +' + money(streakAmt), 'crit');
+        playBlank();
+        playStreak();
+      }else if(hitStreak){
+        addFloatText('连空 ' + CONFIG.streakFrom + ' 枪！', 'crit');
+        playBlank();
+        playStreak();
+      }else{
+        addFloatText('空膛 ×' + fmt2(factor), 'gold');
+        playBlank();
+      }
+      if(hitStreak) triggerStreakFx(streakWin, streakAmt);
+      if(r.shots >= 3) spawnEmbers();
+      renderAll();
+      bounceClass($('hubMult'), (crit || streakWin) ? 'pop-crit' : 'pop-gold');
+      bounceClass($('cashoutBtnAmount'), 'payout');
+      if(runtime.auto) scheduleAuto();
+    }else{
+      runtime.auto = false;
+      clearTimeout(runtime.autoTimer);
+      runtime.busting = true;
+      runtime.stratHidden = true;
+      const locked = round2(Number(r.locked) || 0);
+      const lost = r.stake;
+      runtime.bustSnapshot = {stake: r.stake, bullets: r.bullets, shots: r.shots, multiplier: r.multiplier, locked: locked};
+      if(targetEl) targetEl.classList.add('fired');
+
+      recordRound(r, 'bust', locked);
+      triggerBangFx(locked);
+      playBang();
+      renderAll();
+
+      clearTimeout(runtime.bustTimer);
+      runtime.bustTimer = setTimeout(() => {
+        runtime.busting = false;
+        runtime.bustSnapshot = null;
+        runtime.busy = false;
+        autoAdjustStake();
+        renderChambers();
+        renderAll();
+        const keep = locked > 0 ? (' · 已锁利 ' + money(locked) + ' 保留') : (' · 本金 ' + money(lost) + ' 已损失');
+        toast('走火！未锁利部分清零' + keep, 'danger');
+      }, 980);
+    }
+  }
+
+  function cashout(){
+    const r = save.activeRound;
+    if(!r || r.shots === 0) return;
+    if(runtime.cashing || runtime.busting) return;
+    if(runtime.busy || runtime.spinning){
+      if(!runtime.auto) return;
+      // 自动连开中：立即中断在途的一枪（未结算，不产生输赢）
+      clearTimeout(runtime.spinTimer);
+      runtime.pendingOutcome = null;
+      runtime.spinning = false;
+      runtime.busy = false;
+      const cyl = $('cylinder');
+      cyl.classList.remove('spinning', 'slow-spin');
+      $('layout').classList.remove('slowmo');
+      runtime.slowmo = false;
+    }
+    ensureAudio();
+    runtime.auto = false;
+    clearTimeout(runtime.autoTimer);
+    runtime.stratHidden = true;
+
+    const payout = payoutOf(r.stake, r.multiplier);
+    const locked = round2(Number(r.locked) || 0);
+    runtime.busy = true;
+    runtime.cashing = true;
+    playCash();
+    renderControl();
+    bounceClass($('cashoutBtnAmount'), 'payout');
+
+    clearTimeout(runtime.cashTimer);
+    runtime.cashTimer = setTimeout(() => {
+      runtime.cashing = false;
+      runtime.busy = false;
+      finishRound('cashout');
+      toast('提现成功 +' + money(payout) + ' 已入账' + (locked > 0 ? '（含已锁利 ' + money(locked) + '）' : ''), 'gold');
+      pulseBalance();
+    }, 560);
+  }
+
+  function recordRound(r, result, payout){
+    const profit = round2(payout - r.stake);
+    save.records.unshift({
+      id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+      ts: Date.now(), stake: round2(r.stake), cashout: round2(payout), profit: profit,
+      bullets: r.bullets, shots: r.shots, multiplier: Math.round(r.multiplier * 100) / 100,
+      result: result
+    });
+    if(save.records.length > MAX_RECORDS) save.records.length = MAX_RECORDS;
+    save.activeRound = null;
+    persist();
+  }
+
+  function finishRound(result){
+    const r = save.activeRound;
+    if(!r) return;
+
+    let payout = 0;
+    if(result === 'cashout'){
+      const total = payoutOf(r.stake, r.multiplier);
+      const locked = round2(Number(r.locked) || 0);
+      const active = round2(Math.max(0, total - locked));
+      save.balance = round2(save.balance + active);
+      payout = total;
+    }else{
+      payout = round2(Number(r.locked) || 0);
+    }
+    recordRound(r, result, payout);
+
+    autoAdjustStake();
+    renderChambers();
+    renderAll();
+  }
+
+  /* ================= admin / data ================= */
+  function closeModals(){
+    ['helpModal', 'adminModal'].forEach((id) => {
+      const m = $(id);
+      if(m) m.classList.add('hidden');
+    });
+    document.body.classList.remove('modal-open');
+  }
+  function openModal(id){
+    closeModals();
+    const m = $(id);
+    if(!m) return;
+    m.classList.remove('hidden');
+    document.body.classList.add('modal-open');
+    const btn = m.querySelector('.icon-btn');
+    if(btn) setTimeout(() => { try{ btn.focus(); }catch(e){} }, 30);
+  }
+  function openHelp(){ ensureAudio(); playClick(); openModal('helpModal'); }
+  function openAdmin(){ ensureAudio(); playClick(); renderAdmin(); renderAdminConfig(); openModal('adminModal'); }
+
+  function adminRecharge(amount){
+    let v = Number(amount);
+    if(!Number.isFinite(v) || v <= 0){
+      toast('请输入有效的充值金额', 'danger');
+      playError();
+      return;
+    }
+    v = Math.min(1e12, round2(v));
+    save.balance = round2(save.balance + v);
+    autoAdjustStake();
+    persist();
+    renderAll();
+    pulseBalance();
+    playCash();
+    toast('测试充值 +' + money(v) + ' 成功', 'gold');
+  }
+
+  function setRig(mode){
+    if(mode !== 'normal' && mode !== 'blank' && mode !== 'bullet') return;
+    save.rigMode = mode;
+    persist();
+    renderRigBadge();
+    renderAdmin();
+    playClick();
+  }
+
+  function wipeAll(){
+    if(!confirm('确定清空全部数据？余额、记录、累计下注都将归零，且无法恢复。')) return;
+    clearTimeout(runtime.spinTimer);
+    clearTimeout(runtime.bustTimer);
+    clearTimeout(runtime.cashTimer);
+    clearTimeout(runtime.bangTimer);
+    clearTimeout(runtime.critTimer);
+    clearTimeout(runtime.homeTimer);
+    runtime.busy = false;
+    runtime.spinning = false;
+    runtime.busting = false;
+    runtime.cashing = false;
+    runtime.pendingOutcome = null;
+    runtime.bustSnapshot = null;
+    clearTimeout(runtime.autoTimer);
+    clearTimeout(runtime.pressTimer);
+    clearTimeout(runtime.streakTimer);
+    runtime.auto = false;
+    runtime.stratHidden = false;
+    runtime.stratVisible = false;
+    runtime.slowmo = false;
+    runtime.selectedStake = DEFAULT_STAKE;
+    save = defaultSave();
+    CONFIG = defaultConfig();
+    persistConfig();
+    $('stakeInput').value = String(DEFAULT_STAKE);
+    $('adminCustom').value = '';
+    $('sparks').innerHTML = '';
+    document.querySelectorAll('.float-text').forEach((el) => el.remove());
+    $('redFlash').classList.remove('active');
+    $('goldFlash').classList.remove('active');
+    $('critFx').classList.remove('show', 'vault');
+    $('streakFx').classList.remove('show');
+    $('bang').classList.remove('show');
+    $('layout').classList.remove('shake', 'shake-gold', 'slowmo');
+    $('cylinder').classList.remove('slow-spin');
+    $('cylinderWrap').classList.remove('danger', 'hot');
+    $('dangerGlow').classList.remove('active');
+    persist();
+    autoAdjustStake();
+    resetCylinderIdle();
+    renderSoundBtn();
+    closeModals();
+    renderAll();
+    toast('全部数据已清空', 'info');
+  }
+
+  function toggleSound(){
+    save.muted = !save.muted;
+    persist();
+    renderSoundBtn();
+    if(!save.muted){
+      ensureAudio();
+      playClick();
+      toast('音效已开启', 'info');
+    }else{
+      toast('音效已关闭', 'info');
+    }
+  }
+
+  /* ================= events & init ================= */
+  function bindEvents(){
+    $('helpBtn').addEventListener('click', openHelp);
+    $('helpClose').addEventListener('click', closeModals);
+    $('helpModal').addEventListener('click', (e) => { if(e.target === $('helpModal')) closeModals(); });
+
+    $('adminBtn').addEventListener('click', openAdmin);
+    $('adminClose').addEventListener('click', closeModals);
+    $('adminModal').addEventListener('click', (e) => { if(e.target === $('adminModal')) closeModals(); });
+
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'Escape') closeModals();
+    });
+
+    $('soundBtn').addEventListener('click', toggleSound);
+
+    $('cylinder').addEventListener('click', (e) => {
+      const ch = e.target.closest('.chamber');
+      if(!ch) return;
+      handleChamberClick(Number(ch.dataset.i));
+    });
+
+    document.querySelectorAll('#stakeChips .chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        if(save.activeRound || runtime.busy) return;
+        const v = Number(chip.dataset.v);
+        if(!Number.isFinite(v) || v < MIN_STAKE || v > MAX_STAKE){ playError(); return; }
+        ensureAudio();
+        playClick();
+        runtime.selectedStake = v;
+        $('stakeInput').value = String(v);
+        renderIdleStake();
+      });
+    });
+    $('stakeInput').addEventListener('input', (e) => {
+      const raw = e.target.value;
+      const v = Number(raw);
+      runtime.selectedStake = (raw === '' || !Number.isFinite(v)) ? 0 : v;
+      renderIdleStake();
+    });
+    $('stakeInput').addEventListener('blur', (e) => {
+      const v = clampStakeValue(e.target.value);
+      runtime.selectedStake = v;
+      e.target.value = String(v);
+      renderIdleStake();
+    });
+    $('stakeInput').addEventListener('keydown', (e) => {
+      if(e.key === 'Enter'){
+        e.preventDefault();
+        if(!$('startBtn').disabled) startRound();
+        else e.target.blur();
+      }else if(e.key === 'ArrowUp'){
+        e.preventDefault();
+        stepStake(1);
+      }else if(e.key === 'ArrowDown'){
+        e.preventDefault();
+        stepStake(-1);
+      }
+    });
+    $('stakeUp').addEventListener('click', () => stepStake(1));
+    $('stakeDown').addEventListener('click', () => stepStake(-1));
+
+    $('startBtn').addEventListener('click', startRound);
+    $('cashoutBtn').addEventListener('click', cashout);
+
+    $('stratKeep').addEventListener('click', onStratKeep);
+    $('stratAdd').addEventListener('click', onStratAdd);
+    $('stratLock').addEventListener('click', onStratLock);
+
+    const shootBtn = $('shootBtn');
+    let longFired = false;
+    const clearPress = () => { clearTimeout(runtime.pressTimer); runtime.pressTimer = null; };
+    shootBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+    shootBtn.addEventListener('pointerdown', (e) => {
+      if(e.button !== undefined && e.button !== 0) return;
+      if(shootBtn.disabled) return;
+      longFired = false;
+      clearPress();
+      runtime.pressTimer = setTimeout(() => {
+        runtime.pressTimer = null;
+        longFired = true;
+        if(shootBtn.disabled) return;
+        ensureAudio();
+        if(runtime.auto){
+          runtime.auto = false;
+          clearTimeout(runtime.autoTimer);
+          playClick();
+          renderControl();
+          return;
+        }
+        runtime.auto = true;
+        playClick();
+        if(!runtime.busy && !runtime.spinning && !runtime.cashing && !runtime.busting) shoot();
+        else renderControl();
+      }, 430);
+    });
+    shootBtn.addEventListener('pointerup', clearPress);
+    shootBtn.addEventListener('pointercancel', clearPress);
+    shootBtn.addEventListener('pointerleave', clearPress);
+    shootBtn.addEventListener('click', () => {
+      if(longFired){ longFired = false; return; }
+      if(runtime.auto){
+        runtime.auto = false;
+        clearTimeout(runtime.autoTimer);
+        playClick();
+        renderControl();
+        return;
+      }
+      shoot();
+    });
+
+    document.querySelectorAll('[data-recharge]').forEach((btn) => {
+      btn.addEventListener('click', () => adminRecharge(Number(btn.dataset.recharge)));
+    });
+    $('adminCustomBtn').addEventListener('click', () => {
+      adminRecharge($('adminCustom').value);
+      $('adminCustom').value = '';
+    });
+    $('adminCustom').addEventListener('keydown', (e) => {
+      if(e.key === 'Enter'){
+        e.preventDefault();
+        $('adminCustomBtn').click();
+      }
+    });
+    $('adminResetBalance').addEventListener('click', () => {
+      if(!confirm('确定将余额归零？')) return;
+      save.balance = 0;
+      runtime.selectedStake = DEFAULT_STAKE;
+      $('stakeInput').value = String(DEFAULT_STAKE);
+      autoAdjustStake();
+      persist();
+      renderAll();
+      pulseBalance();
+      toast('余额已归零', 'info');
+    });
+
+    document.querySelectorAll('[data-rig]').forEach((btn) => {
+      btn.addEventListener('click', () => setRig(btn.dataset.rig));
+    });
+    $('rigResetBtn').addEventListener('click', () => setRig('normal'));
+    $('adminWipe').addEventListener('click', wipeAll);
+
+    document.querySelectorAll('#adminModal .cfg-grid input:not(.ro)').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        syncBlankFields();
+        updateRtpPreview(readCfgForm());
+      });
+      inp.addEventListener('keydown', (e) => {
+        if(e.key === 'Enter'){ e.preventDefault(); applyAdminConfig(); }
+      });
+    });
+    $('cfgApply').addEventListener('click', applyAdminConfig);
+    $('cfgReset').addEventListener('click', resetAdminConfig);
+  }
+
+  function init(){
+    $('stakeInput').value = runtime.selectedStake;
+    renderChambers();
+    renderSoundBtn();
+    bindEvents();
+    autoAdjustStake();
+    if(save.activeRound) toast('已恢复未完成回合 · 可继续开枪或提现', 'info');
+    renderAll();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
