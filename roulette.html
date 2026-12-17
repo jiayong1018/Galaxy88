@@ -1400,9 +1400,61 @@
   }
   function persist(){
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); }catch(e){}
+    notifyBalance();
   }
 
   let save = loadSave();
+  /* ===== GALAXY88 embed bridge ===== */
+  const __embed = window.parent !== window;
+  let __embedAccount = '';
+  let __lastBalanceSent = round2(Number(save.balance) || 0);
+  function postToParent(msg){
+    if(!__embed){return;}
+    try{ window.parent.postMessage(msg, '*'); }catch(e){}
+  }
+  function notifyBalance(force){
+    const b = round2(Number(save.balance) || 0);
+    if(!force && b === __lastBalanceSent){return;}
+    __lastBalanceSent = b;
+    postToParent({type:'roulette:balance', account:__embedAccount, balance:b});
+  }
+  function applyAccount(msg){
+    const pts = Number(msg && msg.points);
+    if(!Number.isFinite(pts) || pts < 0){return;}
+    __embedAccount = String(msg.account || '');
+    save.balance = round2(pts);
+    __lastBalanceSent = save.balance;
+    try{ if(audioCtx && audioCtx.state === 'suspended'){ audioCtx.resume(); } }catch(e){}
+    autoAdjustStake();
+    persist();
+    renderAll();
+    postToParent({type:'roulette:ready'});
+  }
+  function pauseForParent(){
+    runtime.auto = false;
+    ['autoTimer','spinTimer','bustTimer','cashTimer','bangTimer','critTimer','homeTimer','pressTimer','streakTimer'].forEach(function(k){ clearTimeout(runtime[k]); });
+    if(runtime.cashing && save.activeRound){
+      runtime.cashing = false; runtime.busy = false; clearTimeout(runtime.cashTimer);
+      finishRound('cashout');
+    }else{
+      if(runtime.spinning){ runtime.pendingOutcome = null; }
+      runtime.busy = false; runtime.spinning = false; runtime.busting = false; runtime.cashing = false;
+      runtime.bustSnapshot = null;
+      const cyl = $('cylinder'); if(cyl){ cyl.classList.remove('spinning','slow-spin'); }
+      const layout = $('layout'); if(layout){ layout.classList.remove('slowmo','shake','shake-gold'); }
+      resetCylinderTransform();
+    }
+    try{ if(audioCtx && audioCtx.state === 'running'){ audioCtx.suspend(); } }catch(e){}
+    persist();
+    renderAll();
+    notifyBalance(true);
+  }
+  window.addEventListener('message', function(e){
+    const d = e && e.data;
+    if(!d || typeof d !== 'object'){return;}
+    if(d.type === 'roulette:account'){ applyAccount(d); }
+    else if(d.type === 'roulette:pause'){ pauseForParent(); }
+  });
   const runtime = {
     spinning:false, busy:false, cashing:false, busting:false, rotation:0,
     selectedStake:DEFAULT_STAKE, pendingOutcome:null, bustSnapshot:null,
